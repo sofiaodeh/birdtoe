@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bird-Toe Adaptive Gripper | Team 20 Capstone</title>
+<meta name="description" content="A bird-toe-inspired robotic finger: a soft fin-ray structure closed by a twisted string actuator and held by a self-locking worm gear. Northeastern University mechanical engineering capstone, Team 20.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   Paper and ink come from drafting film and pencil; teal is the fin,
+   yellow is the bird's foot and the tendon (used for graphics only).
+   ============================================================ */
+:root{
+  --paper:#ECEFEA; --panel:#E0E6E0; --ink:#18262B; --muted:#4F5D63;
+  --fin:#1F6266; --fin-soft:#CFE0DE; --tendon:#C99A0E; --rule:#C3CCC6;
+  --placeholder:#D5DCD6;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --body:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --wrap:1180px; --prose:40rem;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#121A1D; --panel:#1B262A; --ink:#E3E9E5; --muted:#A3B0B4;
+    --fin:#73B8B9; --fin-soft:#1F3436; --tendon:#E2B53A; --rule:#2E3C41;
+    --placeholder:#223034; color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:4.5rem}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);
+  font-size:1.0625rem;line-height:1.65;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--fin);text-underline-offset:.18em}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--tendon);outline-offset:3px;border-radius:2px}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.08;margin:0;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(2rem,4.2vw,3.1rem);font-stretch:118%;max-width:22ch}
+h3{font-size:1.35rem;font-stretch:108%;margin-top:2.6rem}
+h4{font-size:1.02rem;font-stretch:100%;font-weight:700}
+p{margin:.9rem 0;max-width:var(--prose)}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 clamp(1.1rem,4vw,2.5rem)}
+.lede{font-size:1.2rem;line-height:1.55;color:var(--muted);max-width:36rem}
+.small{font-size:.92rem;color:var(--muted)}
+.num{font-family:var(--display);font-variant-numeric:tabular-nums}
+
+/* ---------- top bar ---------- */
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 92%,transparent);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.bar .wrap{display:flex;align-items:center;gap:1.5rem;height:3.6rem}
+.mark{font-family:var(--display);font-weight:800;font-stretch:112%;text-decoration:none;color:var(--ink);white-space:nowrap;font-size:1rem}
+.bar nav{display:flex;gap:1.15rem;overflow-x:auto;scrollbar-width:none;font-family:var(--display);font-size:.92rem;margin-left:auto}
+.bar nav::-webkit-scrollbar{display:none}
+.bar nav a{color:var(--muted);text-decoration:none;white-space:nowrap;padding:.3rem 0}
+.bar nav a:hover{color:var(--ink)}
+
+/* ---------- hero ---------- */
+.hero{padding:3.5rem 0 2rem}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:2.5rem;align-items:center}
+.hero h1{font-size:clamp(2.5rem,5.6vw,4.6rem);font-stretch:122%;font-weight:800;line-height:.98;letter-spacing:-.025em;max-width:13ch}
+.hero .lede{margin-top:1.4rem}
+.status-pill{display:inline-flex;align-items:center;gap:.55rem;font-family:var(--display);font-size:.88rem;
+  border:1px solid var(--rule);border-radius:99px;padding:.32rem .8rem;margin-bottom:1.4rem;color:var(--muted)}
+.status-pill::before{content:"";width:.55rem;height:.55rem;border-radius:50%;background:var(--tendon)}
+.demo{background:var(--panel);border-radius:18px;padding:1rem 1rem 1.2rem}
+.demo svg{width:100%;height:auto;display:block}
+.demo .controls{display:grid;grid-template-columns:auto 1fr;gap:.4rem 1rem;align-items:center;padding:0 .4rem;font-family:var(--display)}
+.demo label{font-weight:700;font-size:.95rem}
+.demo input[type=range]{width:100%;accent-color:var(--fin);height:1.6rem}
+.readout{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.3rem 1.6rem;font-size:.92rem;color:var(--muted)}
+.readout b{color:var(--ink);font-variant-numeric:tabular-nums}
+.lockline{grid-column:1/-1;font-size:.9rem;min-height:1.4em;color:var(--fin);font-weight:600}
+.svg-label{font-family:var(--display);font-size:12.5px;fill:var(--muted)}
+
+/* ---------- sections ---------- */
+section.block{padding:5.5rem 0 1rem}
+.kicker{font-family:var(--display);font-size:.95rem;color:var(--fin);font-weight:700;margin-bottom:.8rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;margin-top:2rem}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6rem;margin-top:2rem}
+.panel{background:var(--panel);border-radius:14px;padding:1.4rem 1.5rem}
+.panel p{font-size:1rem}
+.criteria{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:2.4rem;border-top:2px solid var(--ink)}
+.criteria div{padding:1.1rem 1.4rem 0 0}
+.criteria .num{font-size:2.2rem;font-weight:800;font-stretch:115%;display:block;line-height:1.1}
+.criteria span.small{display:block;margin-top:.3rem}
+
+figure{margin:0}
+figcaption{font-size:.9rem;color:var(--muted);margin-top:.55rem;line-height:1.45}
+.illus{background:var(--panel);border-radius:14px;padding:1rem}
+.illus svg{width:100%;height:auto;display:block}
+
+/* chain (how it works) */
+.chain{list-style:none;padding:0;margin:2rem 0 0;display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem;counter-reset:c}
+.chain li{counter-increment:c;border-top:3px solid var(--fin);padding-top:.8rem}
+.chain li::before{content:counter(c);font-family:var(--display);font-weight:800;font-size:1.6rem;color:var(--fin);display:block}
+.chain h4{margin:.2rem 0 .35rem}
+.chain p{font-size:.96rem;margin:0}
+
+/* timeline */
+.timeline{display:grid;grid-template-columns:1fr 1fr;gap:3rem;margin-top:2.4rem}
+.timeline h3{margin:0 0 1rem;font-size:1.2rem}
+.timeline ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--rule)}
+.timeline li{position:relative;padding:0 0 1.2rem 1.4rem}
+.timeline li::before{content:"";position:absolute;left:-7px;top:.45rem;width:12px;height:12px;border-radius:50%;background:var(--paper);border:2px solid var(--fin)}
+.timeline li.done::before{background:var(--fin)}
+.timeline li.next::before{border-style:dashed;border-color:var(--muted)}
+.timeline time{font-family:var(--display);font-size:.85rem;color:var(--muted);display:block}
+.timeline strong{font-family:var(--display);font-weight:700}
+.timeline li p{margin:.15rem 0 0;font-size:.96rem}
+
+/* galleries */
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:1.6rem}
+.gallery img{border-radius:10px;aspect-ratio:3/4;object-fit:cover;width:100%;background:var(--placeholder)}
+.gallery.wide{grid-template-columns:repeat(2,1fr);max-width:44rem}
+.gallery.wide img{aspect-ratio:4/5}
+.ph{border:2px dashed var(--rule);border-radius:10px;aspect-ratio:4/3;display:grid;place-items:center;text-align:center;
+  color:var(--muted);font-family:var(--display);font-size:.9rem;padding:1rem;background:color-mix(in srgb,var(--placeholder) 45%,transparent)}
+
+/* stats + charts */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin:2rem 0 0}
+.stats div{border-left:3px solid var(--tendon);padding:.2rem 0 .2rem .9rem}
+.stats .num{font-size:1.9rem;font-weight:800;font-stretch:112%;display:block;line-height:1.1}
+.stats span.small{display:block}
+.chart{background:var(--panel);border-radius:14px;padding:1.1rem 1.1rem .8rem}
+.chart h4{margin-bottom:.2rem}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart .ax{stroke:var(--rule)} .chart text{font-family:var(--display);font-size:11px;fill:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;font-family:var(--display);font-size:.82rem;color:var(--muted);margin-top:.4rem}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:.35rem;border-radius:2px}
+
+/* deep dives */
+details.deep{margin-top:1.6rem;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+details.deep + details.deep{margin-top:0;border-top:0}
+details.deep summary{cursor:pointer;list-style:none;padding:1rem 0;font-family:var(--display);font-weight:700;display:flex;gap:.8rem;align-items:baseline}
+details.deep summary::-webkit-details-marker{display:none}
+details.deep summary::before{content:"+";font-weight:800;color:var(--fin);width:1rem;flex:none;font-size:1.15rem}
+details.deep[open] summary::before{content:"−"}
+details.deep summary span{font-weight:400;color:var(--muted);font-size:.92rem}
+details.deep .inner{padding:0 0 1.6rem 1.8rem}
+.eq{font-family:var(--body);font-style:italic;font-size:1.15rem;background:var(--panel);display:inline-block;padding:.5rem 1rem;border-radius:8px;margin:.3rem 0}
+.tablewrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;font-family:var(--display);font-size:.9rem;font-variant-numeric:tabular-nums;min-width:32rem}
+th,td{text-align:left;padding:.5rem .9rem .5rem 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700}
+td.win,th.win{color:var(--fin);font-weight:800}
+
+/* decision bars */
+.bars{margin-top:1rem}
+.barrow{display:grid;grid-template-columns:9.5rem 1fr 3rem;gap:.8rem;align-items:center;font-family:var(--display);font-size:.92rem;margin:.45rem 0}
+.barrow .track{height:.8rem;background:var(--paper);border-radius:99px;overflow:hidden}
+.barrow .fill{height:100%;background:var(--muted);border-radius:99px}
+.barrow.win .fill{background:var(--fin)} .barrow.win{font-weight:800}
+
+/* status */
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;margin-top:2rem}
+.board h3{margin:0 0 .8rem;font-size:1.1rem;display:flex;align-items:center;gap:.5rem}
+.board h3::before{content:"";width:.7rem;height:.7rem;border-radius:50%}
+.board .done h3::before{background:var(--fin)} .board .now h3::before{background:var(--tendon)} .board .next h3::before{border:2px dashed var(--muted)}
+.board ul{margin:0;padding-left:1.1rem} .board li{margin:.35rem 0;font-size:.98rem}
+
+.team{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-top:1.6rem}
+.team div{border-top:2px solid var(--ink);padding-top:.6rem}
+.team strong{font-family:var(--display);display:block}
+.team span{font-size:.9rem;color:var(--muted)}
+ol.refs{font-size:.88rem;color:var(--muted);padding-left:1.6rem;max-width:58rem}
+ol.refs li{margin:.4rem 0}
+footer{margin-top:5rem;padding:2rem 0 3rem;border-top:1px solid var(--rule);font-size:.9rem;color:var(--muted)}
+
+@media (max-width:900px){
+  .hero .wrap,.two,.timeline{grid-template-columns:1fr}
+  .chain{grid-template-columns:1fr 1fr}
+  .three,.board{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .gallery{grid-template-columns:repeat(2,1fr)}
+  .team{grid-template-columns:repeat(2,1fr)}
+  .criteria{grid-template-columns:1fr}
+}
+@media (max-width:520px){ .chain{grid-template-columns:1fr} .barrow{grid-template-columns:7rem 1fr 2.6rem} }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="mark" href="#top">Bird-Toe Gripper</a>
+    <nav aria-label="Sections">
+      <a href="#problem">Problem</a><a href="#nature">Nature</a><a href="#how">How it works</a>
+      <a href="#journey">Journey</a><a href="#finger">Finger</a><a href="#actuator">Actuator</a>
+      <a href="#decisions">Decisions</a><a href="#status">Status</a><a href="#team">Team</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ======================= HERO ======================= -->
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <!-- UPDATE: change this line as the project moves along -->
+      <div class="status-pill">Work in progress, Capstone Day December 2026</div>
+      <h1>A robotic finger that wraps around things, then holds on without power.</h1>
+      <p class="lede">A soft fin-ray finger, closed by twisting a pair of strings and locked by a worm gear, the way a perching bird’s toes lock around a branch. A Northeastern University mechanical engineering capstone by Team 20.</p>
+    </div>
+    <div class="demo" aria-label="Interactive demonstration">
+      <svg id="heroSvg" viewBox="0 70 540 400" role="img" aria-labelledby="heroTitle">
+        <title id="heroTitle">Fin-ray finger curling around an object as the strings are twisted</title>
+      </svg>
+      <div class="controls">
+        <label for="turns">Twist the strings</label>
+        <input id="turns" type="range" min="0" max="28" step="0.5" value="0" aria-describedby="readout">
+        <div class="readout" id="readout" aria-live="polite">
+          <span>Motor turns <b id="rTurns">0</b></span>
+          <span>String shortened <b id="rShort">0.0 mm</b></span>
+        </div>
+        <div class="lockline" id="lockline"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= PROBLEM ======================= -->
+<section class="block" id="problem">
+  <div class="wrap">
+    <div class="kicker">The problem</div>
+    <h2>Grippers are usually strong or gentle, rarely both.</h2>
+    <p class="lede">Robotic grippers move boxes in warehouses, harvest fruit and handle parts in factories. Most of them are good at one kind of object and poor at the rest.</p>
+    <div class="three">
+      <div class="panel">
+        <h4>Rigid jaws</h4>
+        <p>Strong and precise, but they can’t change shape. Irregular objects slip, and delicate ones get crushed.</p>
+      </div>
+      <div class="panel">
+        <h4>Soft grippers</h4>
+        <p>They conform to almost any shape, but they’re weak, and many need a motor or pump running the whole time just to keep holding.</p>
+      </div>
+      <div class="panel" style="background:var(--fin-soft)">
+        <h4>What we’re building</h4>
+        <p>A finger that conforms like a soft gripper, squeezes with useful force, and keeps its grip after the motor switches off.</p>
+      </div>
+    </div>
+    <h3>How we’ll know it works</h3>
+    <div class="criteria">
+      <div><span class="num">10 : 1</span><span class="small">Grip force at least ten times the gripper’s own weight.</span></div>
+      <div><span class="num">100+</span><span class="small">Open–close cycles without a mechanical failure.</span></div>
+      <div><span class="num">Any shape</span><span class="small">Grasp a set of everyday objects of different shapes and sizes.</span></div>
+    </div>
+    <details class="deep">
+      <summary>Constraints and safety requirements <span>12 V supply, e-stop, budget</span></summary>
+      <div class="inner">
+        <p>The prototype runs from a 12 V supply with motor current limits. An emergency stop has to make the finger fully disengage and release, and the design keeps pinch points to a minimum so a failure can’t injure the operator. The build is limited by the capstone budget, the fall semester timeline and the size of the lab’s 3D printers.</p>
+        <p>The minimum viable product is a single actuated finger. A full two- or three-finger gripper follows once one finger works.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ======================= NATURE ======================= -->
+<section class="block" id="nature">
+  <div class="wrap">
+    <div class="kicker">Inspiration</div>
+    <h2>Two ideas borrowed from animals.</h2>
+    <div class="two">
+      <figure>
+        <div class="illus">
+          <svg viewBox="0 0 400 260" role="img" aria-label="Side view of a bird foot: the leg comes down to the branch, three front toes and one back toe curl around it, and a tendon runs down the back of the leg into the toes">
+            <circle cx="210" cy="178" r="40" fill="var(--muted)" opacity=".3"/>
+            <path d="M210 178 m-40 0 a40 40 0 1 0 80 0 a40 40 0 1 0 -80 0" fill="none" stroke="var(--muted)" stroke-width="1.5" opacity=".6"/>
+            <text x="210" y="182" text-anchor="middle" class="svg-label">branch</text>
+            <path d="M158 22 L186 104 L204 128" fill="none" stroke="var(--ink)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M204 128 C232 124 258 140 262 168 C265 190 256 210 240 220" fill="none" stroke="var(--ink)" stroke-width="9" stroke-linecap="round"/>
+            <path d="M204 128 C182 128 162 144 160 168 C159 184 164 198 172 206" fill="none" stroke="var(--ink)" stroke-width="9" stroke-linecap="round"/>
+            <path d="M150 26 L177 106 L198 136 C226 134 248 148 251 170 C253 186 248 199 238 208" fill="none" stroke="var(--tendon)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M120 70 L162 76" stroke="var(--muted)" stroke-width="1"/>
+            <text x="20" y="66" class="svg-label">flexor tendon,</text>
+            <text x="20" y="81" class="svg-label">pulled tight by</text>
+            <text x="20" y="96" class="svg-label">the bird’s weight</text>
+            <path d="M268 200 L300 214" stroke="var(--muted)" stroke-width="1"/>
+            <text x="304" y="214" class="svg-label">toes curl</text>
+            <text x="304" y="229" class="svg-label">and lock</text>
+          </svg>
+        </div>
+        <figcaption><strong>Bird toes lock for free.</strong> In perching birds, long flexor tendons run down the leg into the toes. When the bird crouches, its own weight pulls the tendons tight, so the toes curl and stay locked around the branch with no muscle effort. Straightening the leg releases them [7].</figcaption>
+      </figure>
+      <figure>
+        <div class="illus">
+          <svg viewBox="0 0 400 260" role="img" aria-label="Left: an ordinary beam pushed from the side bends away from the push. Right: a fin-ray structure pushed the same way curls its tip toward the push">
+            <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--tendon)"/></marker></defs>
+            <line x1="100" y1="200" x2="100" y2="30" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 4" opacity=".7"/>
+            <path d="M100 200 Q100 110 66 38" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
+            <path d="M140 118 L108 118" stroke="var(--tendon)" stroke-width="3" marker-end="url(#arr)"/>
+            <rect x="70" y="200" width="60" height="10" rx="2" fill="var(--ink)" opacity=".8"/>
+            <text x="100" y="234" text-anchor="middle" class="svg-label" style="font-weight:700;fill:var(--ink)">Ordinary beam</text>
+            <text x="100" y="250" text-anchor="middle" class="svg-label">tip bends away</text>
+            <path d="M250 200 L290 30 L330 200" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 4" opacity=".7"/>
+            <path d="M250 200 C254 140 278 82 318 40" fill="none" stroke="var(--fin)" stroke-width="4" stroke-linecap="round"/>
+            <path d="M330 200 C318 160 314 128 318 104 C320 80 322 60 318 40" fill="none" stroke="var(--fin)" stroke-width="4" stroke-linecap="round"/>
+            <path d="M251 176 L325 176 M255 148 L318 148 M262 120 L317 120 M274 92 L319 92 M291 66 L320 66" stroke="var(--fin)" stroke-width="2"/>
+            <path d="M356 118 L326 118" stroke="var(--tendon)" stroke-width="3" marker-end="url(#arr)"/>
+            <rect x="240" y="200" width="100" height="10" rx="2" fill="var(--ink)" opacity=".8"/>
+            <text x="290" y="234" text-anchor="middle" class="svg-label" style="font-weight:700;fill:var(--ink)">Fin ray</text>
+            <text x="290" y="250" text-anchor="middle" class="svg-label">tip curls toward the push</text>
+          </svg>
+        </div>
+        <figcaption><strong>Fish fins wrap toward a push.</strong> Press on a fish’s fin and it bends toward your finger instead of away. Two stiff edges joined by flexible cross-links make the tip curl toward whatever presses on it, so the structure wraps around an object on its own [1], [2].</figcaption>
+      </figure>
+    </div>
+    <p class="lede" style="margin-top:2.4rem">We combine the two. The fin-ray finger supplies the wrap. A powered tendon with a built-in lock supplies the bird’s effortless hold.</p>
+  </div>
+</section>
+
+<!-- ======================= HOW IT WORKS ======================= -->
+<section class="block" id="how">
+  <div class="wrap">
+    <div class="kicker">How it works</div>
+    <h2>From a tiny motor to a closing finger.</h2>
+    <p>Force travels through five parts, in this order. The motor and strings sit in a printed module that clamps onto the base of the finger, so the same module fits fingers of different sizes.</p>
+    <ol class="chain">
+      <li><h4>Motor and hub</h4><p>A small worm-gear motor turns a printed hub. When the motor stops, the worm gear can’t be turned backwards, so it locks.</p></li>
+      <li><h4>Twisted loop</h4><p>A loop of strong UHMWPE string is twisted by the hub. Twisting shortens it, like wringing out a towel.</p></li>
+      <li><h4>Slider</h4><p>Rides in a channel, stops the twist from travelling further, and turns the shortening into a straight pull.</p></li>
+      <li><h4>Clamp and eyelet</h4><p>Bolts to the finger’s base wall and guides the tendon into the finger.</p></li>
+      <li><h4>TPU finger</h4><p>The tendon runs along the slanted edge to the tip and curls the finger. The flexible TPU springs back when the strings untwist.</p></li>
+    </ol>
+    <div class="two">
+      <figure><div class="illus"><img src="assets/tendon-routing.png" alt="Diagram of tendon routing from motor and hub through a 150 mm twisted loop, pin, slider with grub screw, clamp and eyelet, then through rib holes to the fingertip" loading="lazy"></div>
+        <figcaption>Tendon routing. The 150 mm loop is pre-twisted, pinned to the slider, then runs through holes in the ribs and is anchored at the tip.</figcaption></figure>
+      <figure><div class="illus"><img src="assets/actuator-cad.jpg" alt="CAD render of the stage 1 actuator module: motor mount at one end, a long channel for the slider, and a clamp plate at the other end" loading="lazy"></div>
+        <figcaption>Stage 1 actuator module in CAD: motor mount, slider channel and the clamp that grips the finger base.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= JOURNEY ======================= -->
+<section class="block" id="journey">
+  <div class="wrap">
+    <div class="kicker">The journey</div>
+    <h2>Two semesters, from cardboard to a working actuator.</h2>
+    <p>Capstone 1 was about understanding the problem and the biology. Capstone 2 is about building, testing and choosing.</p>
+    <!-- UPDATE: mark items done by changing class="next" to class="done" and add new <li> rows -->
+    <div class="timeline">
+      <div>
+        <h3>Capstone 1, summer 2026</h3>
+        <ol>
+          <li class="done"><time>July</time><strong>Team charter and problem statement</strong><p>Defined the strength versus adaptability gap and the goal of adding powered gripping to Dr. Li’s passive fin-ray finger.</p></li>
+          <li class="done"><time>July</time><strong>Research in five areas</strong><p>Bird foot anatomy, existing robotic grippers, materials, the fin-ray effect, and activation and locking methods.</p></li>
+          <li class="done"><time>July</time><strong>Cardboard models A to D</strong><p>Rebuilt the inherited model in cardboard, then tested straight and helical cut patterns.</p></li>
+          <li class="done"><time>August</time><strong>Ethics and impact memo</strong><p>Stakeholders, material sourcing, environmental and workforce impact.</p></li>
+          <li class="done"><time>August</time><strong>Report and final presentation</strong><p>Literature review, success criteria and the solution approach for Capstone 2.</p></li>
+        </ol>
+      </div>
+      <div>
+        <h3>Capstone 2, fall 2026</h3>
+        <ol>
+          <li class="done"><time>September</time><strong>Early Execution Review</strong><p>Build plan, parts list and first order.</p></li>
+          <li class="done"><time>October</time><strong>Finger simulations and first prints</strong><p>Parametric CAD, FEA sweeps, TPU prints and silicone casts.</p></li>
+          <li class="done"><time>October 20</time><strong>Internal Design Review</strong><p>Decision matrices for actuation and locking.</p></li>
+          <li class="done"><time>October 23</time><strong>Midterm poster</strong></li>
+          <li class="done"><time>November</time><strong>Actuator bench testing</strong><p>100 cycles, lock and hold tests on a dedicated rig.</p></li>
+          <li class="done"><time>November</time><strong>Actuator module on the finger</strong><p>Printed module parts assembled onto a TPU finger.</p></li>
+          <li class="next"><time>Early December</time><strong>Working prototype and grip tests</strong><p>Grip force across an object set, 10:1 check, user testing.</p></li>
+          <li class="next"><time>December</time><strong>Capstone Day</strong><p>Poster, presentation and live prototype.</p></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= FINGER ======================= -->
+<section class="block" id="finger">
+  <div class="wrap">
+    <div class="kicker">Designing the finger</div>
+    <h2>Thin ribs are what make it wrap.</h2>
+    <p class="lede">The project started from a passive fin-ray finger made of foam and tape in Dr. Li’s lab. It conformed to objects well, but nothing could make it close or keep it closed.</p>
+
+    <h3>Step one: cardboard</h3>
+    <p>We rebuilt the inherited model in cardboard to understand each part of it. Cutting through one layer of a cardboard strip made it curl when pushed from the uncut side, so cardboard could show the fin-ray effect. Models C and D added a second set of angled cuts, which made the finger twist as well as curl. Model D, with its taller, shorter shape, worked much better than C.</p>
+    <div class="gallery">
+      <figure><img src="assets/model-a-rest.jpg" alt="Cardboard Model A at rest" loading="lazy"><figcaption>Model A at rest.</figcaption></figure>
+      <figure><img src="assets/model-a-active.jpg" alt="Cardboard Model A pressed by hand and curling" loading="lazy"><figcaption>Model A curling when pressed.</figcaption></figure>
+      <figure><img src="assets/model-d-linear.jpg" alt="Cardboard Model D curling in a spiral" loading="lazy"><figcaption>Model D, straight cuts: a spiral curl.</figcaption></figure>
+      <figure><img src="assets/model-d-helical.jpg" alt="Cardboard Model D twisting helically" loading="lazy"><figcaption>Model D, angled cuts: a helical twist.</figcaption></figure>
+    </div>
+    <div class="gallery wide">
+      <figure><img src="assets/angle-strips-flat.jpg" alt="Eight identical cardboard strips with cuts from 0 to 35 degrees" loading="lazy"><figcaption>Identical strips with cuts from 0° to 35° in 5° steps.</figcaption></figure>
+      <figure><img src="assets/angle-strips-wrapped.jpg" alt="The same strips twisting by different amounts" loading="lazy"><figcaption>The same strips under load. The twist grows sharply past 15°.</figcaption></figure>
+    </div>
+    <details class="deep">
+      <summary>All cardboard models <span>Models B and C, and front views</span></summary>
+      <div class="inner">
+        <div class="gallery">
+          <figure><img src="assets/model-b-rest.jpg" alt="Cardboard Model B" loading="lazy"><figcaption>Model B.</figcaption></figure>
+          <figure><img src="assets/model-c-rest.jpg" alt="Cardboard Model C at rest" loading="lazy"><figcaption>Model C at rest.</figcaption></figure>
+          <figure><img src="assets/model-c-helical.jpg" alt="Cardboard Model C twisting" loading="lazy"><figcaption>Model C, helical.</figcaption></figure>
+          <figure><img src="assets/model-d-front.jpg" alt="Front view of Model D twisting" loading="lazy"><figcaption>Model D, helical, front view.</figcaption></figure>
+        </div>
+      </div>
+    </details>
+
+    <h3>Step two: simulation</h3>
+    <p>Next we built a 99 mm digital finger in SolidWorks with every dimension controlled by a variable, so we could change the rib layout without redrawing it, then pushed on it in simulation.</p>
+    <p>An all-silicone finger simply collapsed where it was pushed. A plastic finger with thick ribs didn’t wrap either, because the thick ribs locked it into a rigid truss. Thinning the ribs to 1 mm let their ends flex like hinges, and the tip finally curled toward the object. The material mattered less than the rib thickness.</p>
+
+    <div class="two">
+      <div class="chart"><h4>Fewer ribs, more wrap</h4><p class="small" style="margin:.1rem 0 .4rem">Wrap ratio by number of ribs. More negative means the tip curls further toward the object.</p><svg id="chRibs" viewBox="0 0 420 230"></svg></div>
+      <div class="chart"><h4>Where the object touches matters</h4><p class="small" style="margin:.1rem 0 .4rem">Wrap ratio by contact point along the finger. Near the tip, the finger stops wrapping.</p><svg id="chLoad" viewBox="0 0 420 230"></svg></div>
+    </div>
+
+    <details class="deep">
+      <summary>What the wrap ratio means <span>the one number we used to compare designs</span></summary>
+      <div class="inner">
+        <p>We compared designs with a wrap ratio, R: how far the tip moves sideways divided by how far the contact point moves.</p>
+        <p class="eq">R = u<sub>x, tip</sub> / u<sub>x, load</sub></p>
+        <p>A negative R means the tip moves toward the object while the contact point is pushed away, which is the fin-ray effect. A positive R means the whole finger just leans away.</p>
+      </div>
+    </details>
+    <details class="deep">
+      <summary>Simulation setup and full sweep results <span>loads, mesh study, gradient, coverage, rib count</span></summary>
+      <div class="inner">
+        <p>Linear static analysis in SolidWorks, 5 N applied at half the finger length (0.5L), ribs bonded to the frame. Because silicone isn’t linear and the joints are idealised, these runs compare designs and show trends rather than predict exact numbers.</p>
+        <p><strong>Mesh check.</strong> Coarse, medium and fine meshes (about 62,000, 91,000 and 430,000 nodes) gave load-point displacements of 47.1, 47.7 and 48.9 mm, within about 6%, and the same collapse in each. The medium mesh, about 2 mm elements refined to 1 mm, was used from then on.</p>
+        <div class="tablewrap"><table>
+          <tr><th>Sweep</th><th>Values tested</th><th>Wrap ratio R</th><th>Stiffness (N/mm)</th><th>Finding</th></tr>
+          <tr><td>Rib spacing gradient g</td><td>0.6 to 1.5</td><td>−0.088 to −0.108</td><td>131 to 120</td><td>Ribs grouped toward the base give about 23% more wrap for about 8% less stiffness.</td></tr>
+          <tr><td>Rib coverage zone</td><td>0.80, 0.95</td><td>−0.108, −0.115</td><td>120, 120</td><td>Extending ribs toward the tip helps slightly, but doesn’t create wrap at 0.7L.</td></tr>
+          <tr><td>Number of ribs N</td><td>3, 4, 5</td><td>−0.122, −0.115, −0.105</td><td>111, 120, 124</td><td>Each extra rib cuts wrap 6 to 9% and adds 3 to 8% stiffness.</td></tr>
+          <tr><td>Load position</td><td>0.3L, 0.5L, 0.7L</td><td>−0.176, −0.108, +0.189</td><td>244, 120, 154</td><td>Wraps for contact near the base and middle, fails near the tip.</td></tr>
+        </table></div>
+        <p>Provisional layout from these sweeps: g = 1.5, zone = 0.95, 1 mm ribs, 3 to 4 ribs. The nonlinear silicone and multi-material cases are planned in ANSYS.</p>
+      </div>
+    </details>
+    <details class="deep">
+      <summary>Score angle and triangle studies <span>isosceles versus right triangle, cut angle and count</span></summary>
+      <div class="inner">
+        <p>A second set of simulations varied the triangle shape and the angle, depth and number of score cuts on 0.035 in deep panes, ranking each design by stress (ignoring single-point corner spikes) and by how much it bends per unit of stress.</p>
+        <div class="tablewrap"><table>
+          <tr><th>Triangle</th><th>Best overall (strength)</th><th>Best flexible</th><th>Trend</th></tr>
+          <tr><td>Isosceles</td><td>30°, 7 cuts: lowest stress, 0.179 mm deflection</td><td>60°, 8 cuts: most bend per MPa with even stress</td><td>Shallower angles are stiffer, more cuts more flexible.</td></tr>
+          <tr><td>Right</td><td>45°, 6 cuts: lowest stress and deflection</td><td>60°, 10 cuts: most bend per MPa</td><td>Going from 6 to 8+ cuts more than doubles stress.</td></tr>
+        </table></div>
+        <p>On the cardboard strips, isosceles shapes outperformed right triangles; both shapes are still being compared in printed fingers.</p>
+      </div>
+    </details>
+
+    <h3>Step three: real materials</h3>
+    <p>Fingers have been printed in flexible TPU and cast in Dragon Skin silicone in a printed mold. Silicone flexed as expected but was hard to release from the mold, so later molds use release spray. The current fingers are printed in TPU with ribs a quarter of the frame thickness, a few ribs grouped toward the base, and a thin-walled tip.</p>
+    <!-- UPDATE: replace these placeholders with <figure><img src="assets/..."></figure> -->
+    <div class="gallery">
+      <div class="ph">Photo to add: TPU printed finger</div>
+      <div class="ph">Photo to add: silicone cast and mold</div>
+      <div class="ph">Photo to add: FEA wrap result</div>
+      <div class="ph">Photo to add: finger curling on an object</div>
+    </div>
+    <details class="deep">
+      <summary>Materials compared <span>silicone, TPU, PLA and hybrids</span></summary>
+      <div class="inner">
+        <p>Silicone gives high friction and can be cast as one piece, but it’s too soft on its own and needs a printed mold and a 16-hour cure. TPU can be printed directly and is tough and fatigue resistant. PLA is stiff, which suits ribs rather than a frame. A hybrid finger, with a soft frame and stiffer ribs, needs a reliable joint between the two; a dovetail was dropped after advisor feedback in favour of pins, adhesive or over-molding, which will be pull tested.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ======================= ACTUATOR ======================= -->
+<section class="block" id="actuator">
+  <div class="wrap">
+    <div class="kicker">The actuator</div>
+    <h2>Twisting two strings makes a strong, slow pull.</h2>
+    <p class="lede">Twist two strings around each other and they get shorter. A small motor can twist them easily, and because each turn shortens them only a little, the pull it produces is large. This is a twisted string actuator, or TSA.</p>
+    <p>A worm gear between the motor and the strings adds the bird’s lock: the strings can’t turn the motor backwards, so once the finger closes, the motor can switch off and the grip stays.</p>
+
+    <h3>Testing the actuator on its own first</h3>
+    <p>Before putting the actuator in the finger, it was tested alone on a plywood rig, so any problem could be traced to the actuator and not to the finger. A load cell measured string tension and the motor’s encoder counted turns.</p>
+    <div class="two">
+      <figure><img src="assets/rig-photo-labeled.jpg" alt="Photo of the TSA bench rig with numbered labels: gearmotor, wiring, twisted strings, slider, tie-off, load cell, clamped base" loading="lazy" style="border-radius:12px"><figcaption>The bench rig. Numbers match the diagram.</figcaption></figure>
+      <figure><img src="assets/rig-diagram.png" alt="Schematic of the bench rig and its signal path from 12 V supply through motor driver, motor, microcontroller, amplifier and load cell" loading="lazy" style="border-radius:12px;background:#fff"><figcaption>Schematic and signal path. The motor twists the strings (θ); the load cell measures the tension F.</figcaption></figure>
+    </div>
+
+    <h3>What the tests showed</h3>
+    <!-- UPDATE: bench results; source tsa_test_findings.xlsx -->
+    <div class="stats">
+      <div><span class="num">100</span><span class="small">cycles with no mechanical failure</span></div>
+      <div><span class="num">0</span><span class="small">encoder counts of slip during 10-minute unpowered holds</span></div>
+      <div><span class="num">72%</span><span class="small">of grip force left after a 10-minute hold</span></div>
+      <div><span class="num">14.8 N</span><span class="small">highest pull before the hub slipped on the shaft</span></div>
+    </div>
+    <div class="two">
+      <div class="chart"><h4>Force builds late, then fast</h4><p class="small" style="margin:.1rem 0 .4rem">Blocked string tension against motor turns, six runs.</p><svg id="chForce" viewBox="0 0 420 250"></svg>
+        <div class="legend"><span><i style="background:var(--fin)"></i>Repeat set B (most consistent)</span><span><i style="background:var(--muted)"></i>Earlier repeats</span></div></div>
+      <div class="chart"><h4>The lock holds, the string relaxes</h4><p class="small" style="margin:.1rem 0 .4rem">Share of starting force kept during two unpowered holds.</p><svg id="chHold" viewBox="0 0 420 250"></svg>
+        <div class="legend"><span><i style="background:var(--fin)"></i>Hold 1, from 8.5 N</span><span><i style="background:var(--tendon)"></i>Hold 2, from 7.7 N</span></div></div>
+    </div>
+    <div class="chart" style="margin-top:1.6rem"><h4>A slow drift over 100 cycles</h4><p class="small" style="margin:.1rem 0 .4rem">Average peak force for each block of ten cycles, at 28 turns.</p><svg id="chCycles" viewBox="0 0 860 220"></svg></div>
+
+    <h3>What this means for the finger</h3>
+    <div class="three">
+      <div class="panel"><h4>Pre-twist, then close</h4><p>The first ~19 turns barely produce force. Keeping the strings pre-twisted to about 18 turns means closing takes only about 10 more, roughly 35 to 50 seconds on the current slow motor.</p></div>
+      <div class="panel"><h4>Close to a force, not a turn count</h4><p>Force at a fixed turn count drifts by up to ~17% over 100 cycles, so the controller stops at a target force from the load cell instead.</p></div>
+      <div class="panel"><h4>Grip a little harder</h4><p>A held grip keeps about 72% of its force after 10 minutes, so the starting grip should be about 1.4 times what the object needs.</p></div>
+    </div>
+
+    <details class="deep">
+      <summary>Sizing the actuator <span>contraction, squeeze force and motor torque</span></summary>
+      <div class="inner">
+        <p>Twisting shortens the strings according to the helix geometry [6]:</p>
+        <p class="eq">ΔX = L − √(L² − θ²r²)</p>
+        <p>where ΔX is the contraction, L the untwisted length, θ the motor rotation in radians and r the radius of one string. With L = 120 mm and 20 mm of contraction needed to close the finger, θr = 66.3 mm: about 26 turns for 0.8 mm string and 21 turns for 1.0 mm string.</p>
+        <p>For a gripper of 300 to 500 g, the 10:1 criterion means 30 to 50 N of total squeeze. A moment balance about the finger base, F<sub>s</sub> = T·e / a (string offset e = 10 mm, contact distance a = 50 mm), points to string tensions up to about 100 N for a two-finger gripper. The motor torque needed,</p>
+        <p class="eq">τ = T·r·θr / ((L − ΔX)·η)</p>
+        <p>with an efficiency η of 0.5, is 0.27 to 0.54 kg·cm for 0.8 mm string and 0.34 to 0.68 kg·cm for 1.0 mm string at 50 to 100 N. This led to a 12 V N20 worm gearmotor with encoder and a DRV8871 driver.</p>
+      </div>
+    </details>
+    <details class="deep">
+      <summary>Full bench test results <span>setup, numbers and limitations</span></summary>
+      <div class="inner">
+        <p><strong>Setup.</strong> GW1812 N20 worm gearmotor (16 rpm rated, ~12 rpm at PWM 120) twisting a pre-conditioned 1.0 mm UHMWPE loop (150 mm) through a printed hub. CALT DYLY-103 30 kg S-type load cell on a SparkFun HX711, calibrated with a 1 lb mass; turns from the motor’s Hall encoder.</p>
+        <div class="tablewrap"><table>
+          <tr><th>Test</th><th>Result</th><th>Takeaway</th></tr>
+          <tr><td>Blocked force, 28 turns</td><td>8.87 ± 0.52 N (3 repeats); 7.32 ± 0.04 N in cycles 5 to 10</td><td>Little force below ~19 turns, then 1 to 2 N per turn</td></tr>
+          <tr><td>Peak force reached</td><td>14.8 N before the hub slipped</td><td>The hub, not the string or motor, limits force</td></tr>
+          <tr><td>10-minute braked hold</td><td>72.3% and 72.6% retained</td><td>About 1 N lost per tenfold increase in time; intrinsic to the string</td></tr>
+          <tr><td>Worm lock</td><td>0 encoder counts in either hold</td><td>Holds position with no power</td></tr>
+          <tr><td>100 cycles</td><td>No stalls or slips; 7.57 to 6.24 N (−17.5%)</td><td>Cycle criterion met; slow ongoing creep</td></tr>
+          <tr><td>Hysteresis</td><td>~26% of twist work not recovered</td><td>Opening needs less force than closing</td></tr>
+          <tr><td>Return to zero</td><td>≤ 0.02 N after every untwist</td><td>No leftover tension</td></tr>
+        </table></div>
+        <p><strong>Limitations.</strong> One string material and length; tested below ~15 N because of the hub; the load cell base was taped rather than bolted; hot glue at the knot may creep; speed was held at PWM 120 for comparisons. Opening must be driven, because the worm can’t back-drive, so releasing takes as long as closing. String tension stays under ~12 N until the hub gets a grub screw.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ======================= DECISIONS ======================= -->
+<section class="block" id="decisions">
+  <div class="wrap">
+    <div class="kicker">Decisions</div>
+    <h2>Why twisted strings and a worm gear.</h2>
+    <p>Each option was scored from 1 to 5 against weighted criteria. Criteria tied to our must-pass requirements carried the most weight.</p>
+    <div class="two">
+      <div class="panel"><h4>How to move the finger</h4><div class="bars" id="barsAct"></div>
+        <p class="small">Twisted strings won on grip force and holding without power. Their weak spot is control, because the string shortens non-linearly with turns.</p></div>
+      <div class="panel"><h4>How to lock it</h4><div class="bars" id="barsLock"></div>
+        <p class="small">The worm gear is already inside the motor, so it adds no parts. It locks when the motor stops and releases when the motor reverses.</p></div>
+    </div>
+    <details class="deep">
+      <summary>Full decision matrices <span>criteria, weights and scores</span></summary>
+      <div class="inner">
+        <div class="tablewrap"><table>
+          <tr><th>Actuation criteria (weight)</th><th>Pneumatic</th><th>Thermal</th><th>Magnetic</th><th>Tendon spool</th><th class="win">TSA + worm</th></tr>
+          <tr><td>Grip force (25%)</td><td>4</td><td>2</td><td>1</td><td>4</td><td class="win">5</td></tr>
+          <tr><td>Holding without power (20%)</td><td>3</td><td>2</td><td>1</td><td>2</td><td class="win">5</td></tr>
+          <tr><td>Self-contained (15%)</td><td>1</td><td>3</td><td>3</td><td>4</td><td class="win">4</td></tr>
+          <tr><td>Controllability (15%)</td><td>5</td><td>2</td><td>3</td><td>4</td><td class="win">3</td></tr>
+          <tr><td>Safety and release (10%)</td><td>4</td><td>2</td><td>2</td><td>4</td><td class="win">4</td></tr>
+          <tr><td>Fabrication and cost (15%)</td><td>2</td><td>2</td><td>3</td><td>4</td><td class="win">4</td></tr>
+          <tr><th>Weighted total</th><th>3.20</th><th>2.15</th><th>2.00</th><th>3.60</th><th class="win">4.30</th></tr>
+        </table></div>
+        <div class="tablewrap"><table>
+          <tr><th>Locking criteria (weight)</th><th>Rope grab</th><th>Ratchet and pawl</th><th>Clamp or lever</th><th class="win">Worm gear</th></tr>
+          <tr><td>Holds without creep (25%)</td><td>4</td><td>4</td><td>2</td><td class="win">4</td></tr>
+          <tr><td>Safety and release (25%)</td><td>2</td><td>1</td><td>2</td><td class="win">5</td></tr>
+          <tr><td>Added parts and weight (20%)</td><td>2</td><td>2</td><td>3</td><td class="win">5</td></tr>
+          <tr><td>Power used while holding (15%)</td><td>5</td><td>5</td><td>4</td><td class="win">5</td></tr>
+          <tr><td>Ease of building and testing (15%)</td><td>3</td><td>3</td><td>5</td><td class="win">4</td></tr>
+          <tr><th>Weighted total</th><th>3.10</th><th>2.85</th><th>2.95</th><th class="win">4.60</th></tr>
+        </table></div>
+        <p>Matrices for the finger material and the rib-to-frame joint are set up and will be scored from printed tests and pull tests.</p>
+        <p>A second actuation approach is being developed in parallel as a backup: individual tendons wound on a single stepped spool, each at a different radius so one turn pulls each by the right amount. Twisted strings remain the preferred option because the spool has no built-in lock.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ======================= STATUS ======================= -->
+<section class="block" id="status">
+  <div class="wrap">
+    <div class="kicker">Where things stand</div>
+    <h2>Current status.</h2>
+    <!-- UPDATE: move items between columns and change the date -->
+    <p class="small">Last updated November 27, 2026.</p>
+    <div class="board">
+      <div class="done"><h3>Done</h3><ul>
+        <li>Research, literature review and ethics memo</li>
+        <li>Cardboard proof-of-concept models</li>
+        <li>Finger FEA sweeps and provisional rib layout</li>
+        <li>TPU prints and first silicone casts</li>
+        <li>Actuator bench testing: 100 cycles, lock confirmed</li>
+      </ul></div>
+      <div class="now"><h3>In progress</h3><ul>
+        <li>Mounting the actuator module on a TPU finger</li>
+        <li>Fixing the hub so it can carry more tension</li>
+        <li>Final finger geometry: rib placement and scores</li>
+        <li>Two-finger mount design</li>
+      </ul></div>
+      <div class="next"><h3>Up next</h3><ul>
+        <li>Grip force tests across a set of objects</li>
+        <li>10:1 grip force to weight check</li>
+        <li>User testing of the controls</li>
+        <li>Capstone Day: poster, talk and live demo</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= TEAM ======================= -->
+<section class="block" id="team">
+  <div class="wrap">
+    <div class="kicker">Team 20</div>
+    <h2>The people behind it.</h2>
+    <div class="team">
+      <div><strong>Olivia Dutta</strong><span>Fin-ray research, triangle geometry, two-finger mount</span></div>
+      <div><strong>Mia Filardi</strong><span>Materials research, score design, molds and simulations</span></div>
+      <div><strong>Sofia Odeh</strong><span>Actuation, TSA bench testing, finger CAD and FEA</span></div>
+      <div><strong>Diana Sooknauth</strong><span>Bird anatomy research, rib shapes, procurement, design review</span></div>
+      <div><strong>Elise Whelan</strong><span>Activation and locking research, string actuation testing</span></div>
+    </div>
+    <p style="margin-top:2rem">Advised by <strong>Dr. Yaning Li</strong>, Northeastern University. With thanks to Ray Hilvert for his foundational research on discretized fin-ray structures [3], Gianna Zagarella for guidance on 3D printing and fabrication, and the Northeastern MIE Capstone program for funding and resources.</p>
+
+    <details class="deep">
+      <summary>References <span>IEEE style</span></summary>
+      <div class="inner">
+        <ol class="refs">
+          <li>S. Das, P. Kunjam, B. Moling, T. Gao, and F. Barthelat, “Stiff morphing composite beams inspired from fish fins,” <em>Interface Focus</em>, vol. 14, no. 3, p. 20230072, Jun. 2024, doi: 10.1098/rsfs.2023.0072.</li>
+          <li>S. Das, P. Kunjam, J. F. Ebeling, and F. Barthelat, “Gradients of properties increase the morphing and stiffening performance of bioinspired synthetic fin rays,” <em>Bioinspir. Biomim.</em>, vol. 19, no. 4, p. 046011, 2024, doi: 10.1088/1748-3190/ad493c.</li>
+          <li>R. Hilvert, “Mechanics and design of discretized fin ray-inspired units and fin ray-inspired mechanical metamaterials,” M.S. thesis, Northeastern Univ., Boston, MA, USA, 2025.</li>
+          <li>I. Gaponov, D. Popov, and J.-H. Ryu, “Twisted string actuation systems: A study of the mathematical model and a comparison of twisted strings,” <em>IEEE/ASME Trans. Mechatronics</em>, vol. 19, no. 4, pp. 1331–1342, 2014, doi: 10.1109/TMECH.2013.2280964.</li>
+          <li>D. Bombara, R. Konda, S. Swanbeck, and J. Zhang, “Anthropomorphic twisted string-actuated soft robotic gripper with tendon-based stiffening,” arXiv:2207.03603, Sep. 2022, doi: 10.48550/arXiv.2207.03603.</li>
+          <li>M. Malvezzi, B. Suthar, and M. Dragusanu, “Twisted string actuators: Comprehensive review on modeling, design innovations, application advances, and future challenges,” <em>Measurement</em>, vol. 257, p. 118824, Jan. 2026, doi: 10.1016/j.measurement.2025.118824.</li>
+          <li>T. H. Quinn and J. J. Baumel, “The digital tendon locking mechanism of the avian foot (Aves),” <em>Zoomorphology</em>, vol. 109, no. 5, pp. 281–293, Jul. 1990, doi: 10.1007/BF00312195.</li>
+        </ol>
+      </div>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    Bird-Toe Adaptive Gripper, Team 20. Mechanical engineering capstone, Northeastern University, 2026.
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   DATA (UPDATE here when new results come in)
+   ============================================================ */
+const DATA = {
+  forceTurns: [16,18,20,22,24,26,28],
+  forceRuns: {
+    "Repeat 1":[0.46,1.34,2.6,4.33,6.41,8.77,11.18],
+    "Repeat 2":[0.17,0.61,1.43,2.55,4.17,6.99,10.26],
+    "Repeat 3":[0.08,0.32,0.94,1.92,3.06,5.79,9.43],
+    "Repeat B1":[0.08,0.3,0.96,2.02,2.98,5.92,9.43],
+    "Repeat B2":[0.03,0.1,0.49,1.44,2.22,4.74,8.78],
+    "Repeat B3":[0.03,0.08,0.38,1.22,2.05,4.27,8.41]
+  },
+  holdTime: [1,20,30,60,120,300,600],   // first point is t = 0, drawn at 1 s on the log axis
+  hold1: [1,0.894,0.875,0.839,0.803,0.757,0.723],
+  hold2: [1,0.885,0.865,0.831,0.798,0.756,0.726],
+  cycleBlocks: ["1–10","11–20","21–30","31–40","41–50","51–60","61–70","71–80","81–90","91–100"],
+  cyclePeak: [7.371,6.969,6.997,6.937,6.837,6.708,6.589,6.482,6.365,6.273],
+  ribs: [["3 ribs",-0.122],["4 ribs",-0.115],["5 ribs",-0.105]],
+  loadPos: [["0.3L",-0.176],["0.5L",-0.108],["0.7L",0.189]],
+  actuation: [["Pneumatic",3.20],["Thermal",2.15],["Magnetic",2.00],["Tendon spool",3.60],["TSA + worm gear",4.30]],
+  locking: [["Rope grab",3.10],["Ratchet and pawl",2.85],["Clamp or lever",2.95],["Worm gear",4.60]]
+};
+
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs={}, parent) => { const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; };
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ============================================================
+   HERO: fin-ray finger driven by a twisted string actuator
+   ============================================================ */
+(function hero(){
+  const svg = document.getElementById("heroSvg");
+  const L_STR = 150, R_STR = 0.5, MAX_T = 28;            // mm, mm, turns (1.0 mm string, 150 mm loop)
+  const dxMax = L_STR - Math.sqrt(L_STR**2 - (2*Math.PI*MAX_T*R_STR)**2);
+  const base = {x:140, y:380}, FL = 290, W0 = 120, STEPS = 64;
+  const ribS = [1,2,3,4].map(i => 0.95*Math.pow(i/4.5, 1.5));   // ribs grouped toward the base (g = 1.5)
+
+  el("rect",{x:20,y:396,width:330,height:58,rx:10,fill:"var(--paper)",stroke:"var(--rule)"},svg);
+  el("rect",{x:110,y:368,width:170,height:22,rx:4,fill:"var(--ink)",opacity:.85},svg);
+  const obj = el("circle",{fill:"var(--panel)",stroke:"var(--ink)","stroke-width":2,"stroke-dasharray":"5 4"},svg);
+  const objLab = el("text",{"text-anchor":"middle",class:"svg-label"},svg); objLab.textContent="object";
+  const finger = el("path",{fill:"var(--fin-soft)",stroke:"var(--fin)","stroke-width":5,"stroke-linejoin":"round"},svg);
+  const ribs = el("g",{stroke:"var(--fin)","stroke-width":2.2,"stroke-linecap":"round"},svg);
+  const tendon = el("path",{fill:"none",stroke:"var(--tendon)","stroke-width":2.6,"stroke-linecap":"round"},svg);
+  const motor = el("rect",{x:34,y:410,width:46,height:30,rx:5,fill:"var(--ink)"},svg);
+  const s1 = el("path",{fill:"none",stroke:"var(--ink)","stroke-width":1.8},svg);
+  const s2 = el("path",{fill:"none",stroke:"var(--tendon)","stroke-width":1.8},svg);
+  const slider = el("rect",{width:22,height:22,rx:3,y:414,fill:"var(--muted)"},svg);
+  el("text",{x:24,y:467,class:"svg-label"},svg).textContent="motor + worm gear";
+  el("text",{x:150,y:467,class:"svg-label"},svg).textContent="twisted strings";
+  const sl = el("text",{y:409,class:"svg-label"},svg); sl.textContent="slider";
+  el("text",{x:20,y:120,class:"svg-label"},svg).textContent="fin-ray finger";
+  el("text",{x:20,y:136,class:"svg-label",style:"fill:var(--tendon)"},svg).textContent="tendon";
+
+  function geom(curl){
+    let x=base.x, y=base.y, a=-Math.PI/2; const ds=FL/STEPS, back=[], front=[], ang=[];
+    const kMax = 0.0068*curl;
+    for(let i=0;i<=STEPS;i++){
+      const s=i/STEPS;
+      back.push([x,y]); ang.push(a);
+      const w=W0*(1-s); front.push([x - Math.sin(a)*w, y + Math.cos(a)*w]);
+      const k = kMax*(0.35+1.3*s); a += k*ds; x += Math.cos(a)*ds; y += Math.sin(a)*ds;
+    }
+    return {back,front,ang};
+  }
+  const pt = (arr,s) => arr[Math.round(s*STEPS)];
+  // place the object inside the fully curled finger: circle through three points of the curled slanted edge
+  (function placeObject(){
+    const g=geom(1), [a,b,c]=[0.3,0.55,0.8].map(s=>pt(g.front,s));
+    const d=2*(a[0]*(b[1]-c[1])+b[0]*(c[1]-a[1])+c[0]*(a[1]-b[1]));
+    const ux=((a[0]**2+a[1]**2)*(b[1]-c[1])+(b[0]**2+b[1]**2)*(c[1]-a[1])+(c[0]**2+c[1]**2)*(a[1]-b[1]))/d;
+    const uy=((a[0]**2+a[1]**2)*(c[0]-b[0])+(b[0]**2+b[1]**2)*(a[0]-c[0])+(c[0]**2+c[1]**2)*(b[0]-a[0]))/d;
+    const R=Math.hypot(a[0]-ux,a[1]-uy)-6;
+    obj.setAttribute("cx",ux.toFixed(1)); obj.setAttribute("cy",uy.toFixed(1)); obj.setAttribute("r",R.toFixed(1));
+    objLab.setAttribute("x",ux.toFixed(1)); objLab.setAttribute("y",(uy+4).toFixed(1));
+  })();
+  function draw(t){
+    const dx = L_STR - Math.sqrt(Math.max(0, L_STR**2 - (2*Math.PI*t*R_STR)**2));
+    const curl = dx/dxMax;
+    const g = geom(curl);
+    const poly = g.back.concat(g.front.slice().reverse());
+    finger.setAttribute("d","M"+poly.map(p=>p.map(v=>v.toFixed(1)).join(" ")).join(" L")+" Z");
+    ribs.innerHTML="";
+    ribS.forEach(s=>{ const b=pt(g.back,s), f=pt(g.front,s); el("line",{x1:b[0],y1:b[1],x2:f[0],y2:f[1]},ribs); });
+    // tendon: just inside the slanted edge, from base corner to tip, then down to the slider
+    const tp=[]; for(let i=0;i<=STEPS-2;i++){ const s=i/STEPS, b=g.back[i], a=g.ang[i], w=Math.max(0,W0*(1-s)-9);
+      tp.push([b[0]-Math.sin(a)*w, b[1]+Math.cos(a)*w]); }
+    const sx = 262 - (dx/dxMax)*46;      // slider pulled left as the string shortens
+    slider.setAttribute("x", sx); sl.setAttribute("x", sx-6);
+    tendon.setAttribute("d",`M${sx+22} 425 L${tp[0][0].toFixed(1)} 425 L${tp[0][0].toFixed(1)} ${tp[0][1].toFixed(1)} `+tp.map(p=>"L"+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" "));
+    // twisted pair between motor and slider
+    const x0=80, x1=sx, len=x1-x0, cycles=Math.max(0.5,t*0.55); let d1="", d2="";
+    for(let i=0;i<=80;i++){ const u=i/80, X=x0+u*len, ph=u*cycles*2*Math.PI, A=6;
+      d1+=(i?"L":"M")+X.toFixed(1)+" "+(425+A*Math.sin(ph)).toFixed(1);
+      d2+=(i?"L":"M")+X.toFixed(1)+" "+(425-A*Math.sin(ph)).toFixed(1); }
+    s1.setAttribute("d",d1); s2.setAttribute("d",d2);
+    document.getElementById("rTurns").textContent = (Math.round(t*2)/2).toString();
+    document.getElementById("rShort").textContent = dx.toFixed(1)+" mm";
+  }
+  const input=document.getElementById("turns"), lock=document.getElementById("lockline");
+  let idle;
+  input.addEventListener("input",()=>{ draw(+input.value); lock.textContent="Motor running";
+    clearTimeout(idle); idle=setTimeout(()=>{ lock.textContent = +input.value>0 ? "Motor off. The worm gear holds the grip with no power." : ""; },700); });
+  draw(0);
+  if(!reduceMotion){
+    let t0=null; const target=28, dur=2800;
+    const step=ts=>{ if(t0===null) t0=ts; const p=Math.min(1,(ts-t0)/dur), e=1-Math.pow(1-p,3), v=target*e;
+      input.value=v; draw(v); if(p<1) requestAnimationFrame(step); else lock.textContent="Motor off. The worm gear holds the grip with no power."; };
+    setTimeout(()=>requestAnimationFrame(step),500);
+  } else { input.value=28; draw(28); lock.textContent="Motor off. The worm gear holds the grip with no power."; }
+})();
+
+/* ============================================================
+   CHARTS (plain SVG)
+   ============================================================ */
+function lineChart(svg, {xs, series, xlog=false, ymin, ymax, yticks, xticks, xfmt=v=>v, yfmt=v=>v, xlabel, ylabel}){
+  const vb=svg.viewBox.baseVal, W=vb.width, H=vb.height, m={l:46,r:12,t:10,b:40};
+  const X = xlog ? v => m.l + (Math.log10(v)-Math.log10(xs[0]))/(Math.log10(xs[xs.length-1])-Math.log10(xs[0]))*(W-m.l-m.r)
+                 : v => m.l + (v-xs[0])/(xs[xs.length-1]-xs[0])*(W-m.l-m.r);
+  const Y = v => H-m.b - (v-ymin)/(ymax-ymin)*(H-m.t-m.b);
+  yticks.forEach(v=>{ el("line",{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),class:"ax"},svg); el("text",{x:m.l-6,y:Y(v)+4,"text-anchor":"end"},svg).textContent=yfmt(v); });
+  xticks.forEach(v=>{ el("text",{x:X(v),y:H-m.b+16,"text-anchor":"middle"},svg).textContent=xfmt(v); });
+  el("text",{x:(W+m.l)/2,y:H-4,"text-anchor":"middle"},svg).textContent=xlabel;
+  el("text",{x:12,y:(H-m.b)/2,"text-anchor":"middle",transform:`rotate(-90 12 ${(H-m.b)/2})`},svg).textContent=ylabel;
+  series.forEach(s=>{
+    el("path",{d:s.ys.map((y,i)=>(i?"L":"M")+X(xs[i]).toFixed(1)+" "+Y(y).toFixed(1)).join(" "),fill:"none",stroke:s.color,"stroke-width":s.w||2,opacity:s.op||1,"stroke-linejoin":"round"},svg);
+    if(s.dots) s.ys.forEach((y,i)=>el("circle",{cx:X(xs[i]),cy:Y(y),r:3,fill:s.color},svg));
+  });
+}
+function barChart(svg, items, {ymin, ymax, yticks, fmt}){
+  const vb=svg.viewBox.baseVal, W=vb.width, H=vb.height, m={l:46,r:12,t:14,b:34};
+  const Y=v=>H-m.b-(v-ymin)/(ymax-ymin)*(H-m.t-m.b), bw=(W-m.l-m.r)/items.length;
+  yticks.forEach(v=>{ el("line",{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),class:"ax",style:v===0?"stroke:var(--muted)":""},svg); el("text",{x:m.l-6,y:Y(v)+4,"text-anchor":"end"},svg).textContent=fmt(v); });
+  items.forEach(([lab,v],i)=>{ const x=m.l+i*bw+bw*0.22, w=bw*0.56, y0=Y(0), y1=Y(v);
+    el("rect",{x,y:Math.min(y0,y1),width:w,height:Math.abs(y1-y0),rx:3,fill:v<0?"var(--fin)":"var(--tendon)"},svg);
+    el("text",{x:x+w/2,y:v<0?y1+14:y1-6,"text-anchor":"middle",style:"fill:var(--ink);font-weight:700"},svg).textContent=fmt(v);
+    el("text",{x:x+w/2,y:H-m.b+18,"text-anchor":"middle"},svg).textContent=lab; });
+}
+const fmt3 = v => (v>0?"+":"")+v.toFixed(3).replace("0.",".").replace("-.","−.");
+barChart(document.getElementById("chRibs"), DATA.ribs, {ymin:-0.14, ymax:0.02, yticks:[-0.12,-0.08,-0.04,0], fmt:v=>v===0?"0":fmt3(v)});
+barChart(document.getElementById("chLoad"), DATA.loadPos, {ymin:-0.2, ymax:0.22, yticks:[-0.2,-0.1,0,0.1,0.2], fmt:v=>v===0?"0":fmt3(v)});
+
+const runs = Object.entries(DATA.forceRuns).map(([k,ys])=>({ys, color:k.includes("B")?"var(--fin)":"var(--muted)", op:k.includes("B")?1:.55, w:k.includes("B")?2.4:1.6}));
+lineChart(document.getElementById("chForce"), {xs:DATA.forceTurns, series:runs, ymin:0, ymax:12, yticks:[0,3,6,9,12], xticks:[16,18,20,22,24,26,28], xlabel:"Motor turns", ylabel:"String tension (N)"});
+lineChart(document.getElementById("chHold"), {xs:DATA.holdTime, xlog:true, ymin:0.6, ymax:1, yticks:[0.6,0.7,0.8,0.9,1],
+  xticks:[1,10,60,600], xfmt:v=>({1:"start",10:"10 s",60:"1 min",600:"10 min"})[v], yfmt:v=>Math.round(v*100)+"%",
+  series:[{ys:DATA.hold1,color:"var(--fin)",dots:true},{ys:DATA.hold2,color:"var(--tendon)",dots:true}], xlabel:"Time held, motor off (log scale)", ylabel:"Force kept"});
+(function cycles(){ const svg=document.getElementById("chCycles");
+  barChart(svg, DATA.cycleBlocks.map((b,i)=>[b, DATA.cyclePeak[i]]), {ymin:0, ymax:8, yticks:[0,2,4,6,8], fmt:v=>v===0?"0":v.toFixed(v%1?2:0)});
+  el("text",{x:12,y:90,"text-anchor":"middle",transform:"rotate(-90 12 90)"},svg).textContent="Peak force (N)";
+  svg.querySelectorAll("rect").forEach(r=>r.setAttribute("fill","var(--fin)"));
+})();
+
+function bars(id, items){ const box=document.getElementById(id), max=Math.max(...items.map(i=>i[1]));
+  items.forEach(([lab,v])=>{ const row=document.createElement("div"); row.className="barrow"+(v===max?" win":"");
+    row.innerHTML=`<span>${lab}</span><span class="track"><span class="fill" style="display:block;width:${(v/5*100).toFixed(1)}%"></span></span><span class="num">${v.toFixed(2)}</span>`;
+    box.appendChild(row); }); }
+bars("barsAct", DATA.actuation); bars("barsLock", DATA.locking);
+</script>
+</body>
+</html>
