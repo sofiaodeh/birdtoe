@@ -7,183 +7,205 @@
 <meta name="description" content="A bird-toe-inspired robotic finger: a soft fin-ray structure closed by a twisted string actuator and held by a self-locking worm gear. Northeastern University mechanical engineering capstone, Team 20.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
    DESIGN TOKENS
-   Paper and ink come from drafting film and pencil; teal is the fin,
-   yellow is the bird's foot and the tendon (used for graphics only).
+   Natural history: a dark specimen-case hero over bone-paper content.
+   Story sections are centered like an exhibit; technical sections
+   are left aligned like a paper.
    ============================================================ */
 :root{
-  --paper:#ECEFEA; --panel:#E0E6E0; --ink:#18262B; --muted:#4F5D63;
-  --fin:#1F6266; --fin-soft:#CFE0DE; --tendon:#C99A0E; --rule:#C3CCC6;
-  --placeholder:#D5DCD6;
-  --display:"Archivo","Helvetica Neue",Arial,sans-serif;
-  --body:"Source Serif 4",Georgia,"Times New Roman",serif;
-  --wrap:1180px; --prose:40rem;
+  --paper:#EDEAE2; --panel:#E4E0D6; --ink:#1C221E; --muted:#535A54;
+  --fin:#2C5A44; --fin-soft:#D6DFD7; --tendon:#A06E18; --rule:#CCC6B8;
+  --placeholder:#DDD8CC;
+  --display:"Cormorant Garamond",Garamond,"Times New Roman",serif;
+  --body:"Public Sans","Helvetica Neue",Arial,sans-serif;
+  --wrap:1180px; --prose:38rem;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
-  :root{
-    --paper:#121A1D; --panel:#1B262A; --ink:#E3E9E5; --muted:#A3B0B4;
-    --fin:#73B8B9; --fin-soft:#1F3436; --tendon:#E2B53A; --rule:#2E3C41;
-    --placeholder:#223034; color-scheme:dark;
+  :root:not([data-theme="light"]){
+    --paper:#151A16; --panel:#1C231E; --ink:#E8E4D9; --muted:#A9AFA6;
+    --fin:#8EC3A3; --fin-soft:#1E2E25; --tendon:#D8A548; --rule:#2C352E;
+    --placeholder:#212922; color-scheme:dark;
   }
 }
+:root[data-theme="dark"]{
+  --paper:#151A16; --panel:#1C231E; --ink:#E8E4D9; --muted:#A9AFA6;
+  --fin:#8EC3A3; --fin-soft:#1E2E25; --tendon:#D8A548; --rule:#2C352E; --placeholder:#212922; color-scheme:dark;
+}
+/* the specimen case: always dark */
+.case{
+  --paper:#111612; --panel:#182019; --ink:#E8E4D9; --muted:#A9AFA6;
+  --fin:#8EC3A3; --fin-soft:#1C2C23; --tendon:#D8A548; --rule:#2A332C;
+  background:var(--paper); color:var(--ink); color-scheme:dark;
+}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth; scroll-padding-top:4.5rem}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-behavior:smooth;scroll-padding-top:4.5rem}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);
-  font-size:1.0625rem;line-height:1.65;-webkit-font-smoothing:antialiased}
+  font-size:1.0625rem;line-height:1.7;-webkit-font-smoothing:antialiased;font-feature-settings:"kern","liga"}
 img{max-width:100%;height:auto;display:block}
-a{color:var(--fin);text-underline-offset:.18em}
-a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--tendon);outline-offset:3px;border-radius:2px}
-h1,h2,h3,h4{font-family:var(--display);line-height:1.08;margin:0;font-weight:750;letter-spacing:-.01em}
-h2{font-size:clamp(2rem,4.2vw,3.1rem);font-stretch:118%;max-width:22ch}
-h3{font-size:1.35rem;font-stretch:108%;margin-top:2.6rem}
-h4{font-size:1.02rem;font-stretch:100%;font-weight:700}
+a{color:var(--fin);text-underline-offset:.2em;text-decoration-thickness:1px}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--tendon);outline-offset:3px;border-radius:2px}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.05;margin:0;font-weight:600;letter-spacing:-.005em}
+h2{font-size:clamp(2.4rem,4.6vw,3.5rem);max-width:18ch}
+h3{font-size:1.85rem;margin-top:3.4rem;font-weight:600}
+h4{font-family:var(--body);font-size:1rem;font-weight:600;letter-spacing:0}
 p{margin:.9rem 0;max-width:var(--prose)}
-.wrap{max-width:var(--wrap);margin:0 auto;padding:0 clamp(1.1rem,4vw,2.5rem)}
-.lede{font-size:1.2rem;line-height:1.55;color:var(--muted);max-width:36rem}
-.small{font-size:.92rem;color:var(--muted)}
-.num{font-family:var(--display);font-variant-numeric:tabular-nums}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 clamp(1.2rem,4vw,3rem)}
+.lede{font-size:1.15rem;line-height:1.65;color:var(--muted);max-width:36rem}
+.small{font-size:.9rem;color:var(--muted)}
+.num{font-family:var(--display);font-variant-numeric:lining-nums tabular-nums}
 
-/* ---------- top bar ---------- */
-.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 92%,transparent);
-  backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
-.bar .wrap{display:flex;align-items:center;gap:1.5rem;height:3.6rem}
-.mark{font-family:var(--display);font-weight:800;font-stretch:112%;text-decoration:none;color:var(--ink);white-space:nowrap;font-size:1rem}
-.bar nav{display:flex;gap:1.15rem;overflow-x:auto;scrollbar-width:none;font-family:var(--display);font-size:.92rem;margin-left:auto}
+/* ---------- top bar (part of the case) ---------- */
+.bar{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--rule)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:21;background:#111612}
+.bar .wrap{display:flex;align-items:center;gap:2rem;height:3.8rem}
+.mark{font-family:var(--display);font-weight:600;font-size:1.3rem;text-decoration:none;color:var(--ink);white-space:nowrap}
+.bar nav{display:flex;gap:1.6rem;overflow-x:auto;scrollbar-width:none;font-size:.88rem;margin-left:auto}
 .bar nav::-webkit-scrollbar{display:none}
 .bar nav a{color:var(--muted);text-decoration:none;white-space:nowrap;padding:.3rem 0}
 .bar nav a:hover{color:var(--ink)}
 
 /* ---------- hero ---------- */
-.hero{padding:3.5rem 0 2rem}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:2.5rem;align-items:center}
-.hero h1{font-size:clamp(2.5rem,5.6vw,4.6rem);font-stretch:122%;font-weight:800;line-height:.98;letter-spacing:-.025em;max-width:13ch}
-.hero .lede{margin-top:1.4rem}
-.status-pill{display:inline-flex;align-items:center;gap:.55rem;font-family:var(--display);font-size:.88rem;
-  border:1px solid var(--rule);border-radius:99px;padding:.32rem .8rem;margin-bottom:1.4rem;color:var(--muted)}
-.status-pill::before{content:"";width:.55rem;height:.55rem;border-radius:50%;background:var(--tendon)}
-.demo{background:var(--panel);border-radius:18px;padding:1rem 1rem 1.2rem}
+.hero{padding:5.5rem 0 6.5rem}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4rem;align-items:center}
+.hero .eyebrow{font-family:var(--display);font-style:italic;font-size:1.45rem;color:var(--fin);margin:0 0 1.2rem}
+.hero h1{font-size:clamp(2.9rem,5.8vw,5.1rem);line-height:.98;letter-spacing:-.012em;max-width:12ch}
+.hero .lede{margin-top:2rem}
+.status-pill{display:inline-flex;align-items:center;gap:.6rem;font-size:.82rem;border:1px solid var(--rule);padding:.32rem .85rem;margin-top:2rem;color:var(--muted)}
+.status-pill::before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:var(--tendon)}
 .demo svg{width:100%;height:auto;display:block}
-.demo .controls{display:grid;grid-template-columns:auto 1fr;gap:.4rem 1rem;align-items:center;padding:0 .4rem;font-family:var(--display)}
-.demo label{font-weight:700;font-size:.95rem}
-.demo input[type=range]{width:100%;accent-color:var(--fin);height:1.6rem}
-.readout{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.3rem 1.6rem;font-size:.92rem;color:var(--muted)}
-.readout b{color:var(--ink);font-variant-numeric:tabular-nums}
-.lockline{grid-column:1/-1;font-size:.9rem;min-height:1.4em;color:var(--fin);font-weight:600}
-.svg-label{font-family:var(--display);font-size:12.5px;fill:var(--muted)}
+.demo .controls{display:grid;grid-template-columns:auto 1fr;gap:.4rem 1.2rem;align-items:center;padding:1rem .2rem 0}
+.demo label{font-family:var(--display);font-style:italic;font-size:1.2rem}
+.demo input[type=range]{width:100%;accent-color:var(--tendon);height:1.6rem}
+.readout{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.3rem 1.8rem;font-size:.88rem;color:var(--muted)}
+.readout b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.lockline{grid-column:1/-1;font-size:.88rem;min-height:1.5em;color:var(--fin)}
+.svg-label{font-family:var(--body);font-size:12px;fill:var(--muted)}
+
+/* plate frame: a double hairline, like a mounted specimen */
+.plate,.illus{border:1px solid var(--rule);padding:1.6rem;box-shadow:inset 0 0 0 6px var(--paper),inset 0 0 0 7px var(--rule);background:transparent}
+.plate figcaption,.illus + figcaption{font-family:var(--display);font-style:italic;font-size:1.12rem;line-height:1.45;color:var(--muted);text-align:center;margin-top:1rem}
+.illus + figcaption{text-align:left}
+.illus svg,.illus img{width:100%;height:auto;display:block}
 
 /* ---------- sections ---------- */
-section.block{padding:5.5rem 0 1rem}
-.kicker{font-family:var(--display);font-size:.95rem;color:var(--fin);font-weight:700;margin-bottom:.8rem}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;margin-top:2rem}
-.three{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6rem;margin-top:2rem}
-.panel{background:var(--panel);border-radius:14px;padding:1.4rem 1.5rem}
-.panel p{font-size:1rem}
-.criteria{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:2.4rem;border-top:2px solid var(--ink)}
-.criteria div{padding:1.1rem 1.4rem 0 0}
-.criteria .num{font-size:2.2rem;font-weight:800;font-stretch:115%;display:block;line-height:1.1}
-.criteria span.small{display:block;margin-top:.3rem}
-
+section.block{padding:7rem 0 1rem}
+.kicker{font-family:var(--display);font-style:italic;font-size:1.35rem;color:var(--fin);margin-bottom:.9rem}
+.center > .wrap > .kicker,.center > .wrap > h2,.center > .wrap > .lede,.center > .wrap > p.intro{text-align:center;margin-left:auto;margin-right:auto}
+.center > .wrap > h2::after{content:"";display:block;width:4rem;height:1px;background:var(--tendon);margin:1.8rem auto 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:3rem;margin-top:3rem}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:2.4rem;margin-top:3rem}
+.panel{border-top:1px solid var(--ink);padding:1.1rem 0 0}
+.panel.accent{border-top-color:var(--fin)} .panel.accent h4{color:var(--fin)}
+.panel p{font-size:.98rem;color:var(--muted)}
+.criteria{display:grid;grid-template-columns:repeat(3,1fr);gap:2.4rem;margin-top:1.6rem}
+.criteria div{border-top:1px solid var(--rule);padding-top:1.1rem}
+.criteria .num{font-size:3.2rem;font-weight:600;display:block;line-height:1}
+.criteria span.small{display:block;margin-top:.6rem}
 figure{margin:0}
-figcaption{font-size:.9rem;color:var(--muted);margin-top:.55rem;line-height:1.45}
-.illus{background:var(--panel);border-radius:14px;padding:1rem}
-.illus svg{width:100%;height:auto;display:block}
+figcaption{font-size:.88rem;color:var(--muted);margin-top:.7rem;line-height:1.5}
+figcaption strong{font-family:var(--display);font-style:normal;font-weight:600;color:var(--ink)}
 
-/* chain (how it works) */
-.chain{list-style:none;padding:0;margin:2rem 0 0;display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem;counter-reset:c}
-.chain li{counter-increment:c;border-top:3px solid var(--fin);padding-top:.8rem}
-.chain li::before{content:counter(c);font-family:var(--display);font-weight:800;font-size:1.6rem;color:var(--fin);display:block}
-.chain h4{margin:.2rem 0 .35rem}
-.chain p{font-size:.96rem;margin:0}
+/* chain (how it works): roman numerals, centered like exhibit labels */
+.chain{list-style:none;padding:0;margin:3.4rem 0 0;display:grid;grid-template-columns:repeat(5,1fr);gap:1.8rem;counter-reset:c}
+.chain li{counter-increment:c;text-align:center}
+.chain li::before{content:counter(c,upper-roman);font-family:var(--display);font-weight:500;font-size:2rem;color:var(--fin);display:block;line-height:1}
+.chain h4{font-family:var(--display);font-size:1.45rem;font-weight:600;margin:.6rem 0 .5rem}
+.chain p{font-size:.92rem;margin:0 auto;color:var(--muted);max-width:16rem}
 
 /* timeline */
-.timeline{display:grid;grid-template-columns:1fr 1fr;gap:3rem;margin-top:2.4rem}
-.timeline h3{margin:0 0 1rem;font-size:1.2rem}
-.timeline ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--rule)}
-.timeline li{position:relative;padding:0 0 1.2rem 1.4rem}
-.timeline li::before{content:"";position:absolute;left:-7px;top:.45rem;width:12px;height:12px;border-radius:50%;background:var(--paper);border:2px solid var(--fin)}
+.timeline{display:grid;grid-template-columns:1fr 1fr;gap:4rem;margin-top:3.4rem}
+.timeline h3{margin:0 0 1.4rem;font-size:1.7rem}
+.timeline ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--rule)}
+.timeline li{position:relative;padding:0 0 1.5rem 1.6rem}
+.timeline li::before{content:"";position:absolute;left:-5px;top:.55rem;width:9px;height:9px;border-radius:50%;background:var(--paper);border:1px solid var(--fin)}
 .timeline li.done::before{background:var(--fin)}
 .timeline li.next::before{border-style:dashed;border-color:var(--muted)}
-.timeline time{font-family:var(--display);font-size:.85rem;color:var(--muted);display:block}
-.timeline strong{font-family:var(--display);font-weight:700}
-.timeline li p{margin:.15rem 0 0;font-size:.96rem}
+.timeline time{font-family:var(--display);font-style:italic;font-size:1.05rem;color:var(--muted);display:block;line-height:1.3}
+.timeline strong{font-weight:600}
+.timeline li p{margin:.2rem 0 0;font-size:.93rem;color:var(--muted)}
 
 /* galleries */
-.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:1.6rem}
-.gallery img{border-radius:10px;aspect-ratio:3/4;object-fit:cover;width:100%;background:var(--placeholder)}
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4rem;margin-top:2rem}
+.gallery img{aspect-ratio:3/4;object-fit:cover;width:100%;background:var(--placeholder)}
 .gallery.wide{grid-template-columns:repeat(2,1fr);max-width:44rem}
 .gallery.wide img{aspect-ratio:4/5}
-.ph{border:2px dashed var(--rule);border-radius:10px;aspect-ratio:4/3;display:grid;place-items:center;text-align:center;
-  color:var(--muted);font-family:var(--display);font-size:.9rem;padding:1rem;background:color-mix(in srgb,var(--placeholder) 45%,transparent)}
+.gallery figcaption{font-family:var(--display);font-style:italic;font-size:1.02rem}
 
 /* stats + charts */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin:2rem 0 0}
-.stats div{border-left:3px solid var(--tendon);padding:.2rem 0 .2rem .9rem}
-.stats .num{font-size:1.9rem;font-weight:800;font-stretch:112%;display:block;line-height:1.1}
-.stats span.small{display:block}
-.chart{background:var(--panel);border-radius:14px;padding:1.1rem 1.1rem .8rem}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;margin:2.2rem 0 0}
+.stats div{border-top:1px solid var(--ink);padding-top:1rem}
+.stats .num{font-size:3rem;font-weight:600;display:block;line-height:1}
+.stats span.small{display:block;margin-top:.5rem}
+.chart{border-top:1px solid var(--rule);padding-top:1.1rem}
 .chart h4{margin-bottom:.2rem}
-.chart svg{width:100%;height:auto;display:block;overflow:visible}
-.chart .ax{stroke:var(--rule)} .chart text{font-family:var(--display);font-size:11px;fill:var(--muted)}
-.legend{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;font-family:var(--display);font-size:.82rem;color:var(--muted);margin-top:.4rem}
-.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:.35rem;border-radius:2px}
+.chart svg{width:100%;height:auto;display:block;overflow:visible;margin-top:.6rem}
+.chart .ax{stroke:var(--rule)} .chart text{font-family:var(--body);font-size:11px;fill:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;font-size:.8rem;color:var(--muted);margin-top:.6rem}
+.legend i{display:inline-block;width:16px;height:2px;vertical-align:middle;margin-right:.4rem}
+.rigfig img{border:1px solid var(--rule)}
 
 /* deep dives */
-details.deep{margin-top:1.6rem;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+details.deep{margin-top:2rem;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
 details.deep + details.deep{margin-top:0;border-top:0}
-details.deep summary{cursor:pointer;list-style:none;padding:1rem 0;font-family:var(--display);font-weight:700;display:flex;gap:.8rem;align-items:baseline}
+details.deep summary{cursor:pointer;list-style:none;padding:1.05rem 0;font-weight:600;font-size:.98rem;display:flex;gap:.9rem;align-items:baseline}
 details.deep summary::-webkit-details-marker{display:none}
-details.deep summary::before{content:"+";font-weight:800;color:var(--fin);width:1rem;flex:none;font-size:1.15rem}
+details.deep summary::before{content:"+";font-weight:400;color:var(--fin);width:1rem;flex:none;font-size:1.2rem}
 details.deep[open] summary::before{content:"−"}
-details.deep summary span{font-weight:400;color:var(--muted);font-size:.92rem}
-details.deep .inner{padding:0 0 1.6rem 1.8rem}
-.eq{font-family:var(--body);font-style:italic;font-size:1.15rem;background:var(--panel);display:inline-block;padding:.5rem 1rem;border-radius:8px;margin:.3rem 0}
-.tablewrap{overflow-x:auto;margin:1rem 0}
-table{border-collapse:collapse;font-family:var(--display);font-size:.9rem;font-variant-numeric:tabular-nums;min-width:32rem}
-th,td{text-align:left;padding:.5rem .9rem .5rem 0;border-bottom:1px solid var(--rule);vertical-align:top}
-th{font-weight:700}
-td.win,th.win{color:var(--fin);font-weight:800}
+details.deep summary span{font-weight:400;color:var(--muted);font-size:.88rem}
+details.deep .inner{padding:0 0 1.8rem 1.9rem}
+.eq{font-family:var(--display);font-style:italic;font-size:1.45rem;display:inline-block;padding:.4rem 0;margin:.3rem 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.tablewrap{overflow-x:auto;margin:1.2rem 0}
+table{border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums;min-width:32rem}
+th,td{text-align:left;padding:.55rem 1rem .55rem 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;border-bottom-color:var(--ink)}
+td.win,th.win{color:var(--fin);font-weight:700}
 
 /* decision bars */
 .bars{margin-top:1rem}
-.barrow{display:grid;grid-template-columns:9.5rem 1fr 3rem;gap:.8rem;align-items:center;font-family:var(--display);font-size:.92rem;margin:.45rem 0}
-.barrow .track{height:.8rem;background:var(--paper);border-radius:99px;overflow:hidden}
-.barrow .fill{height:100%;background:var(--muted);border-radius:99px}
-.barrow.win .fill{background:var(--fin)} .barrow.win{font-weight:800}
+.barrow{display:grid;grid-template-columns:9.5rem 1fr 3rem;gap:.9rem;align-items:center;font-size:.9rem;margin:.55rem 0}
+.barrow .track{height:2px;background:var(--rule)}
+.barrow .fill{height:2px;background:var(--muted)}
+.barrow.win .fill{background:var(--fin);height:4px;margin-top:-1px} .barrow.win{font-weight:700;color:var(--fin)}
+.barrow .num{font-size:1.15rem;text-align:right}
 
 /* status */
-.board{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;margin-top:2rem}
-.board h3{margin:0 0 .8rem;font-size:1.1rem;display:flex;align-items:center;gap:.5rem}
-.board h3::before{content:"";width:.7rem;height:.7rem;border-radius:50%}
-.board .done h3::before{background:var(--fin)} .board .now h3::before{background:var(--tendon)} .board .next h3::before{border:2px dashed var(--muted)}
-.board ul{margin:0;padding-left:1.1rem} .board li{margin:.35rem 0;font-size:.98rem}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:2.4rem;margin-top:2.4rem}
+.board > div{border-top:1px solid var(--ink);padding-top:1rem}
+.board h3{margin:0 0 .8rem;font-size:1.5rem;display:flex;align-items:center;gap:.6rem}
+.board h3::before{content:"";width:.6rem;height:.6rem;border-radius:50%}
+.board .done h3::before{background:var(--fin)} .board .now h3::before{background:var(--tendon)} .board .next h3::before{border:1px dashed var(--muted)}
+.board ul{margin:0;padding-left:1.1rem} .board li{margin:.4rem 0;font-size:.95rem}
 
-.team{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-top:1.6rem}
-.team div{border-top:2px solid var(--ink);padding-top:.6rem}
-.team strong{font-family:var(--display);display:block}
-.team span{font-size:.9rem;color:var(--muted)}
-ol.refs{font-size:.88rem;color:var(--muted);padding-left:1.6rem;max-width:58rem}
-ol.refs li{margin:.4rem 0}
-footer{margin-top:5rem;padding:2rem 0 3rem;border-top:1px solid var(--rule);font-size:.9rem;color:var(--muted)}
+.team{display:grid;grid-template-columns:repeat(5,1fr);gap:1.6rem;margin-top:3rem;text-align:center}
+.team div{padding-top:0}
+.team img{width:7.5rem;height:7.5rem;border-radius:50%;object-fit:cover;margin:0 auto 1.1rem;box-shadow:0 0 0 1px var(--rule),0 0 0 6px var(--paper),0 0 0 7px var(--rule);filter:saturate(.85)}
+.team strong{font-family:var(--display);font-size:1.4rem;font-weight:600;display:block;line-height:1.2}
+.team span{font-size:.86rem;color:var(--muted);display:block;margin-top:.4rem}
+.thanks{text-align:center;margin:3rem auto 0;color:var(--muted)}
+ol.refs{font-size:.86rem;color:var(--muted);padding-left:1.6rem;max-width:58rem}
+ol.refs li{margin:.45rem 0}
+footer{margin-top:6rem;padding:2.4rem 0 3rem;font-size:.86rem;color:var(--muted)}
 
 @media (max-width:900px){
   .hero .wrap,.two,.timeline{grid-template-columns:1fr}
   .chain{grid-template-columns:1fr 1fr}
-  .three,.board{grid-template-columns:1fr}
+  .three,.board,.criteria{grid-template-columns:1fr}
   .stats{grid-template-columns:1fr 1fr}
   .gallery{grid-template-columns:repeat(2,1fr)}
   .team{grid-template-columns:repeat(2,1fr)}
-  .criteria{grid-template-columns:1fr}
 }
 @media (max-width:520px){ .chain{grid-template-columns:1fr} .barrow{grid-template-columns:7rem 1fr 2.6rem} }
 </style>
 </head>
 <body>
 
+<div class="case">
 <header class="bar">
   <div class="wrap">
     <a class="mark" href="#top">Bird-Toe Gripper</a>
@@ -201,13 +223,14 @@ footer{margin-top:5rem;padding:2rem 0 3rem;border-top:1px solid var(--rule);font
 <section class="hero">
   <div class="wrap">
     <div>
+      <p class="eyebrow">Mechanical engineering capstone, Northeastern University</p>
+      <h1>Bird-Toe Adaptive Gripper</h1>
+      <p class="lede">A compliant fin-ray finger, actuated by a twisted string actuator and held by a self-locking worm gear. The locking concept is modeled on the tendon lock that keeps a perching bird’s toes closed around a branch. Team 20, 2026.</p>
       <!-- UPDATE: change this line as the project moves along -->
       <div class="status-pill">Work in progress, Capstone Day December 2026</div>
-      <h1>A robotic finger that wraps around things, then holds on without power.</h1>
-      <p class="lede">A soft fin-ray finger, closed by twisting a pair of strings and locked by a worm gear, the way a perching bird’s toes lock around a branch. A Northeastern University mechanical engineering capstone by Team 20.</p>
     </div>
-    <div class="demo" aria-label="Interactive demonstration">
-      <svg id="heroSvg" viewBox="0 70 540 400" role="img" aria-labelledby="heroTitle">
+    <figure class="demo plate" aria-label="Interactive demonstration">
+      <svg id="heroSvg" viewBox="0 80 540 540" role="img" aria-labelledby="heroTitle">
         <title id="heroTitle">Fin-ray finger curling around an object as the strings are twisted</title>
       </svg>
       <div class="controls">
@@ -219,16 +242,17 @@ footer{margin-top:5rem;padding:2rem 0 3rem;border-top:1px solid var(--rule);font
         </div>
         <div class="lockline" id="lockline"></div>
       </div>
-    </div>
+      <figcaption>Plate I. Interactive model: motor turns, string contraction and finger closure.</figcaption>
+    </figure>
   </div>
 </section>
+</div>
 
 <!-- ======================= PROBLEM ======================= -->
 <section class="block" id="problem">
   <div class="wrap">
-    <div class="kicker">The problem</div>
-    <h2>Grippers are usually strong or gentle, rarely both.</h2>
-    <p class="lede">Robotic grippers move boxes in warehouses, harvest fruit and handle parts in factories. Most of them are good at one kind of object and poor at the rest.</p>
+    <h2>Problem statement</h2>
+    <p class="lede">Robotic grippers are used in warehouse handling, agriculture and manufacturing. Current designs trade grip strength against the ability to conform to objects of different shapes.</p>
     <div class="three">
       <div class="panel">
         <h4>Rigid jaws</h4>
@@ -238,12 +262,12 @@ footer{margin-top:5rem;padding:2rem 0 3rem;border-top:1px solid var(--rule);font
         <h4>Soft grippers</h4>
         <p>They conform to almost any shape, but they’re weak, and many need a motor or pump running the whole time just to keep holding.</p>
       </div>
-      <div class="panel" style="background:var(--fin-soft)">
-        <h4>What we’re building</h4>
+      <div class="panel accent">
+        <h4>This project</h4>
         <p>A finger that conforms like a soft gripper, squeezes with useful force, and keeps its grip after the motor switches off.</p>
       </div>
     </div>
-    <h3>How we’ll know it works</h3>
+    <h3>Success criteria</h3>
     <div class="criteria">
       <div><span class="num">10 : 1</span><span class="small">Grip force at least ten times the gripper’s own weight.</span></div>
       <div><span class="num">100+</span><span class="small">Open–close cycles without a mechanical failure.</span></div>
@@ -260,10 +284,9 @@ footer{margin-top:5rem;padding:2rem 0 3rem;border-top:1px solid var(--rule);font
 </section>
 
 <!-- ======================= NATURE ======================= -->
-<section class="block" id="nature">
+<section class="block center" id="nature">
   <div class="wrap">
-    <div class="kicker">Inspiration</div>
-    <h2>Two ideas borrowed from animals.</h2>
+    <h2>Biological inspiration</h2>
     <div class="two">
       <figure>
         <div class="illus">
@@ -284,7 +307,7 @@ footer{margin-top:5rem;padding:2rem 0 3rem;border-top:1px solid var(--rule);font
             <text x="304" y="229" class="svg-label">and lock</text>
           </svg>
         </div>
-        <figcaption><strong>Bird toes lock for free.</strong> In perching birds, long flexor tendons run down the leg into the toes. When the bird crouches, its own weight pulls the tendons tight, so the toes curl and stay locked around the branch with no muscle effort. Straightening the leg releases them [7].</figcaption>
+        <figcaption><strong>Plate II. Bird toes lock for free.</strong> In perching birds, long flexor tendons run down the leg into the toes. When the bird crouches, its own weight pulls the tendons tight, so the toes curl and stay locked around the branch with no muscle effort. Straightening the leg releases them [7].</figcaption>
       </figure>
       <figure>
         <div class="illus">
@@ -306,41 +329,39 @@ footer{margin-top:5rem;padding:2rem 0 3rem;border-top:1px solid var(--rule);font
             <text x="290" y="250" text-anchor="middle" class="svg-label">tip curls toward the push</text>
           </svg>
         </div>
-        <figcaption><strong>Fish fins wrap toward a push.</strong> Press on a fish’s fin and it bends toward your finger instead of away. Two stiff edges joined by flexible cross-links make the tip curl toward whatever presses on it, so the structure wraps around an object on its own [1], [2].</figcaption>
+        <figcaption><strong>Plate III. Fish fins wrap toward a push.</strong> Press on a fish’s fin and it bends toward your finger instead of away. Two stiff edges joined by flexible cross-links make the tip curl toward whatever presses on it, so the structure wraps around an object on its own [1], [2].</figcaption>
       </figure>
     </div>
-    <p class="lede" style="margin-top:2.4rem">We combine the two. The fin-ray finger supplies the wrap. A powered tendon with a built-in lock supplies the bird’s effortless hold.</p>
+    <p class="lede" style="margin:3rem auto 0;text-align:center">The design combines both: the fin-ray structure provides passive conformity, and a powered tendon with a self-locking drive provides the hold.</p>
   </div>
 </section>
 
 <!-- ======================= HOW IT WORKS ======================= -->
-<section class="block" id="how">
+<section class="block center" id="how">
   <div class="wrap">
-    <div class="kicker">How it works</div>
-    <h2>From a tiny motor to a closing finger.</h2>
-    <p>Force travels through five parts, in this order. The motor and strings sit in a printed module that clamps onto the base of the finger, so the same module fits fingers of different sizes.</p>
+    <h2>System overview</h2>
+    <p class="intro">Force is transmitted through five components, in this order. The motor and strings sit in a printed module that clamps onto the base of the finger, so the same module fits fingers of different sizes.</p>
     <ol class="chain">
       <li><h4>Motor and hub</h4><p>A small worm-gear motor turns a printed hub. When the motor stops, the worm gear can’t be turned backwards, so it locks.</p></li>
-      <li><h4>Twisted loop</h4><p>A loop of strong UHMWPE string is twisted by the hub. Twisting shortens it, like wringing out a towel.</p></li>
+      <li><h4>Twisted loop</h4><p>A loop of strong UHMWPE string is twisted by the hub. Twisting shortens it.</p></li>
       <li><h4>Slider</h4><p>Rides in a channel, stops the twist from travelling further, and turns the shortening into a straight pull.</p></li>
       <li><h4>Clamp and eyelet</h4><p>Bolts to the finger’s base wall and guides the tendon into the finger.</p></li>
       <li><h4>TPU finger</h4><p>The tendon runs along the slanted edge to the tip and curls the finger. The flexible TPU springs back when the strings untwist.</p></li>
     </ol>
     <div class="two">
       <figure><div class="illus"><img src="assets/tendon-routing.png" alt="Diagram of tendon routing from motor and hub through a 150 mm twisted loop, pin, slider with grub screw, clamp and eyelet, then through rib holes to the fingertip" loading="lazy"></div>
-        <figcaption>Tendon routing. The 150 mm loop is pre-twisted, pinned to the slider, then runs through holes in the ribs and is anchored at the tip.</figcaption></figure>
+        <figcaption>Plate IV. Tendon routing. The 150 mm loop is pre-twisted, pinned to the slider, then runs through holes in the ribs and is anchored at the tip.</figcaption></figure>
       <figure><div class="illus"><img src="assets/actuator-cad.jpg" alt="CAD render of the stage 1 actuator module: motor mount at one end, a long channel for the slider, and a clamp plate at the other end" loading="lazy"></div>
-        <figcaption>Stage 1 actuator module in CAD: motor mount, slider channel and the clamp that grips the finger base.</figcaption></figure>
+        <figcaption>Plate V. Stage 1 actuator module in CAD: motor mount, slider channel and the clamp that grips the finger base.</figcaption></figure>
     </div>
   </div>
 </section>
 
 <!-- ======================= JOURNEY ======================= -->
-<section class="block" id="journey">
+<section class="block center" id="journey">
   <div class="wrap">
-    <div class="kicker">The journey</div>
-    <h2>Two semesters, from cardboard to a working actuator.</h2>
-    <p>Capstone 1 was about understanding the problem and the biology. Capstone 2 is about building, testing and choosing.</p>
+    <h2>Project timeline</h2>
+    <p class="intro">Capstone 1 (summer 2026) covered research and concept development. Capstone 2 (fall 2026) covers detailed design, testing and the working prototype.</p>
     <!-- UPDATE: mark items done by changing class="next" to class="done" and add new <li> rows -->
     <div class="timeline">
       <div>
@@ -373,11 +394,10 @@ footer{margin-top:5rem;padding:2rem 0 3rem;border-top:1px solid var(--rule);font
 <!-- ======================= FINGER ======================= -->
 <section class="block" id="finger">
   <div class="wrap">
-    <div class="kicker">Designing the finger</div>
-    <h2>Thin ribs are what make it wrap.</h2>
-    <p class="lede">The project started from a passive fin-ray finger made of foam and tape in Dr. Li’s lab. It conformed to objects well, but nothing could make it close or keep it closed.</p>
+    <h2>Finger design</h2>
+    <p class="lede">The starting point was a passive fin-ray finger of foam and tape from Dr. Li’s lab. It conformed to objects but had no means of actuation or locking.</p>
 
-    <h3>Step one: cardboard</h3>
+    <h3>Cardboard prototypes</h3>
     <p>We rebuilt the inherited model in cardboard to understand each part of it. Cutting through one layer of a cardboard strip made it curl when pushed from the uncut side, so cardboard could show the fin-ray effect. Models C and D added a second set of angled cuts, which made the finger twist as well as curl. Model D, with its taller, shorter shape, worked much better than C.</p>
     <div class="gallery">
       <figure><img src="assets/model-a-rest.jpg" alt="Cardboard Model A at rest" loading="lazy"><figcaption>Model A at rest.</figcaption></figure>
@@ -401,13 +421,13 @@ footer{margin-top:5rem;padding:2rem 0 3rem;border-top:1px solid var(--rule);font
       </div>
     </details>
 
-    <h3>Step two: simulation</h3>
+    <h3>Finite element analysis</h3>
     <p>Next we built a 99 mm digital finger in SolidWorks with every dimension controlled by a variable, so we could change the rib layout without redrawing it, then pushed on it in simulation.</p>
     <p>An all-silicone finger simply collapsed where it was pushed. A plastic finger with thick ribs didn’t wrap either, because the thick ribs locked it into a rigid truss. Thinning the ribs to 1 mm let their ends flex like hinges, and the tip finally curled toward the object. The material mattered less than the rib thickness.</p>
 
     <div class="two">
-      <div class="chart"><h4>Fewer ribs, more wrap</h4><p class="small" style="margin:.1rem 0 .4rem">Wrap ratio by number of ribs. More negative means the tip curls further toward the object.</p><svg id="chRibs" viewBox="0 0 420 230"></svg></div>
-      <div class="chart"><h4>Where the object touches matters</h4><p class="small" style="margin:.1rem 0 .4rem">Wrap ratio by contact point along the finger. Near the tip, the finger stops wrapping.</p><svg id="chLoad" viewBox="0 0 420 230"></svg></div>
+      <div class="chart"><h4>Wrap ratio vs. rib count</h4><p class="small" style="margin:.1rem 0 .4rem">Wrap ratio by number of ribs. More negative means the tip curls further toward the object.</p><svg id="chRibs" viewBox="0 0 420 230"></svg></div>
+      <div class="chart"><h4>Wrap ratio vs. contact position</h4><p class="small" style="margin:.1rem 0 .4rem">Wrap ratio by contact point along the finger. Near the tip, the finger stops wrapping.</p><svg id="chLoad" viewBox="0 0 420 230"></svg></div>
     </div>
 
     <details class="deep">
@@ -446,15 +466,13 @@ footer{margin-top:5rem;padding:2rem 0 3rem;border-top:1px solid var(--rule);font
       </div>
     </details>
 
-    <h3>Step three: real materials</h3>
+    <h3>Materials and fabrication</h3>
     <p>Fingers have been printed in flexible TPU and cast in Dragon Skin silicone in a printed mold. Silicone flexed as expected but was hard to release from the mold, so later molds use release spray. The current fingers are printed in TPU with ribs a quarter of the frame thickness, a few ribs grouped toward the base, and a thin-walled tip.</p>
-    <!-- UPDATE: replace these placeholders with <figure><img src="assets/..."></figure> -->
+    <!-- UPDATE: when photos are ready, add a gallery here, e.g.
     <div class="gallery">
-      <div class="ph">Photo to add: TPU printed finger</div>
-      <div class="ph">Photo to add: silicone cast and mold</div>
-      <div class="ph">Photo to add: FEA wrap result</div>
-      <div class="ph">Photo to add: finger curling on an object</div>
+      <figure><img src="assets/tpu-finger.jpg" alt="TPU printed fin-ray finger" loading="lazy"><figcaption>TPU printed finger.</figcaption></figure>
     </div>
+    -->
     <details class="deep">
       <summary>Materials compared <span>silicone, TPU, PLA and hybrids</span></summary>
       <div class="inner">
@@ -467,19 +485,18 @@ footer{margin-top:5rem;padding:2rem 0 3rem;border-top:1px solid var(--rule);font
 <!-- ======================= ACTUATOR ======================= -->
 <section class="block" id="actuator">
   <div class="wrap">
-    <div class="kicker">The actuator</div>
-    <h2>Twisting two strings makes a strong, slow pull.</h2>
-    <p class="lede">Twist two strings around each other and they get shorter. A small motor can twist them easily, and because each turn shortens them only a little, the pull it produces is large. This is a twisted string actuator, or TSA.</p>
-    <p>A worm gear between the motor and the strings adds the bird’s lock: the strings can’t turn the motor backwards, so once the finger closes, the motor can switch off and the grip stays.</p>
+    <h2>Twisted string actuator</h2>
+    <p class="lede">Twisting two strings together shortens them. Because each motor turn produces only a small contraction, a small motor can generate a large pulling force. This is a twisted string actuator (TSA).</p>
+    <p>A worm gearbox between the motor and the strings cannot be back-driven, so once the finger closes the motor can be switched off and the grip is maintained.</p>
 
-    <h3>Testing the actuator on its own first</h3>
-    <p>Before putting the actuator in the finger, it was tested alone on a plywood rig, so any problem could be traced to the actuator and not to the finger. A load cell measured string tension and the motor’s encoder counted turns.</p>
-    <div class="two">
-      <figure><img src="assets/rig-photo-labeled.jpg" alt="Photo of the TSA bench rig with numbered labels: gearmotor, wiring, twisted strings, slider, tie-off, load cell, clamped base" loading="lazy" style="border-radius:12px"><figcaption>The bench rig. Numbers match the diagram.</figcaption></figure>
-      <figure><img src="assets/rig-diagram.png" alt="Schematic of the bench rig and its signal path from 12 V supply through motor driver, motor, microcontroller, amplifier and load cell" loading="lazy" style="border-radius:12px;background:#fff"><figcaption>Schematic and signal path. The motor twists the strings (θ); the load cell measures the tension F.</figcaption></figure>
+    <h3>Bench testing</h3>
+    <p>The actuator was characterized on a dedicated rig before integration, so that results reflect the actuator alone and not the finger. A load cell measured string tension and the motor’s encoder counted turns.</p>
+    <div class="two rigfig">
+      <figure><img src="assets/rig-photo-labeled.jpg" alt="Photo of the TSA bench rig with numbered labels: gearmotor, wiring, twisted strings, slider, tie-off, load cell, clamped base" loading="lazy"><figcaption>The bench rig. Numbers match the diagram.</figcaption></figure>
+      <figure><img src="assets/rig-diagram.png" alt="Schematic of the bench rig and its signal path from 12 V supply through motor driver, motor, microcontroller, amplifier and load cell" loading="lazy" style="background:#fff"><figcaption>Schematic and signal path. The motor twists the strings (θ); the load cell measures the tension F.</figcaption></figure>
     </div>
 
-    <h3>What the tests showed</h3>
+    <h3>Results</h3>
     <!-- UPDATE: bench results; source tsa_test_findings.xlsx -->
     <div class="stats">
       <div><span class="num">100</span><span class="small">cycles with no mechanical failure</span></div>
@@ -488,18 +505,18 @@ footer{margin-top:5rem;padding:2rem 0 3rem;border-top:1px solid var(--rule);font
       <div><span class="num">14.8 N</span><span class="small">highest pull before the hub slipped on the shaft</span></div>
     </div>
     <div class="two">
-      <div class="chart"><h4>Force builds late, then fast</h4><p class="small" style="margin:.1rem 0 .4rem">Blocked string tension against motor turns, six runs.</p><svg id="chForce" viewBox="0 0 420 250"></svg>
+      <div class="chart"><h4>Blocked force vs. motor turns</h4><p class="small" style="margin:.1rem 0 .4rem">Blocked string tension against motor turns, six runs.</p><svg id="chForce" viewBox="0 0 420 250"></svg>
         <div class="legend"><span><i style="background:var(--fin)"></i>Repeat set B (most consistent)</span><span><i style="background:var(--muted)"></i>Earlier repeats</span></div></div>
-      <div class="chart"><h4>The lock holds, the string relaxes</h4><p class="small" style="margin:.1rem 0 .4rem">Share of starting force kept during two unpowered holds.</p><svg id="chHold" viewBox="0 0 420 250"></svg>
+      <div class="chart"><h4>Force retention during unpowered holds</h4><p class="small" style="margin:.1rem 0 .4rem">Share of starting force kept during two unpowered holds.</p><svg id="chHold" viewBox="0 0 420 250"></svg>
         <div class="legend"><span><i style="background:var(--fin)"></i>Hold 1, from 8.5 N</span><span><i style="background:var(--tendon)"></i>Hold 2, from 7.7 N</span></div></div>
     </div>
-    <div class="chart" style="margin-top:1.6rem"><h4>A slow drift over 100 cycles</h4><p class="small" style="margin:.1rem 0 .4rem">Average peak force for each block of ten cycles, at 28 turns.</p><svg id="chCycles" viewBox="0 0 860 220"></svg></div>
+    <div class="chart" style="margin-top:1.6rem"><h4>Peak force over 100 cycles</h4><p class="small" style="margin:.1rem 0 .4rem">Average peak force for each block of ten cycles, at 28 turns.</p><svg id="chCycles" viewBox="0 0 860 220"></svg></div>
 
-    <h3>What this means for the finger</h3>
+    <h3>Design implications</h3>
     <div class="three">
-      <div class="panel"><h4>Pre-twist, then close</h4><p>The first ~19 turns barely produce force. Keeping the strings pre-twisted to about 18 turns means closing takes only about 10 more, roughly 35 to 50 seconds on the current slow motor.</p></div>
-      <div class="panel"><h4>Close to a force, not a turn count</h4><p>Force at a fixed turn count drifts by up to ~17% over 100 cycles, so the controller stops at a target force from the load cell instead.</p></div>
-      <div class="panel"><h4>Grip a little harder</h4><p>A held grip keeps about 72% of its force after 10 minutes, so the starting grip should be about 1.4 times what the object needs.</p></div>
+      <div class="panel"><h4>Pre-twist</h4><p>The first ~19 turns barely produce force. Keeping the strings pre-twisted to about 18 turns means closing takes only about 10 more, roughly 35 to 50 seconds on the current slow motor.</p></div>
+      <div class="panel"><h4>Force-based closing</h4><p>Force at a fixed turn count drifts by up to ~17% over 100 cycles, so the controller stops at a target force from the load cell instead.</p></div>
+      <div class="panel"><h4>Grip margin</h4><p>A held grip keeps about 72% of its force after 10 minutes, so the starting grip should be about 1.4 times what the object needs.</p></div>
     </div>
 
     <details class="deep">
@@ -536,8 +553,7 @@ footer{margin-top:5rem;padding:2rem 0 3rem;border-top:1px solid var(--rule);font
 <!-- ======================= DECISIONS ======================= -->
 <section class="block" id="decisions">
   <div class="wrap">
-    <div class="kicker">Decisions</div>
-    <h2>Why twisted strings and a worm gear.</h2>
+    <h2>Concept selection</h2>
     <p>Each option was scored from 1 to 5 against weighted criteria. Criteria tied to our must-pass requirements carried the most weight.</p>
     <div class="two">
       <div class="panel"><h4>How to move the finger</h4><div class="bars" id="barsAct"></div>
@@ -577,10 +593,9 @@ footer{margin-top:5rem;padding:2rem 0 3rem;border-top:1px solid var(--rule);font
 <!-- ======================= STATUS ======================= -->
 <section class="block" id="status">
   <div class="wrap">
-    <div class="kicker">Where things stand</div>
-    <h2>Current status.</h2>
+    <h2>Current status</h2>
     <!-- UPDATE: move items between columns and change the date -->
-    <p class="small">Last updated November 27, 2026.</p>
+    <p class="small">Last updated November 30, 2026.</p>
     <div class="board">
       <div class="done"><h3>Done</h3><ul>
         <li>Research, literature review and ethics memo</li>
@@ -591,7 +606,7 @@ footer{margin-top:5rem;padding:2rem 0 3rem;border-top:1px solid var(--rule);font
       </ul></div>
       <div class="now"><h3>In progress</h3><ul>
         <li>Mounting the actuator module on a TPU finger</li>
-        <li>Fixing the hub so it can carry more tension</li>
+        <li>Redesigning how the strings attach, after a string broke at the set screw</li>
         <li>Final finger geometry: rib placement and scores</li>
         <li>Two-finger mount design</li>
       </ul></div>
@@ -606,18 +621,17 @@ footer{margin-top:5rem;padding:2rem 0 3rem;border-top:1px solid var(--rule);font
 </section>
 
 <!-- ======================= TEAM ======================= -->
-<section class="block" id="team">
+<section class="block center" id="team">
   <div class="wrap">
-    <div class="kicker">Team 20</div>
-    <h2>The people behind it.</h2>
+    <h2>Team 20</h2>
     <div class="team">
-      <div><strong>Olivia Dutta</strong><span>Fin-ray research, triangle geometry, two-finger mount</span></div>
-      <div><strong>Mia Filardi</strong><span>Materials research, score design, molds and simulations</span></div>
-      <div><strong>Sofia Odeh</strong><span>Actuation, TSA bench testing, finger CAD and FEA</span></div>
-      <div><strong>Diana Sooknauth</strong><span>Bird anatomy research, rib shapes, procurement, design review</span></div>
-      <div><strong>Elise Whelan</strong><span>Activation and locking research, string actuation testing</span></div>
+      <div><img src="assets/team-olivia.jpg" alt="Olivia Dutta" width="120" height="120" loading="lazy"><strong>Olivia Dutta</strong><span>Fin-ray research, triangle geometry, two-finger mount</span></div>
+      <div><img src="assets/team-mia.jpg" alt="Mia Filardi" width="120" height="120" loading="lazy"><strong>Mia Filardi</strong><span>Materials research, score design, molds and simulations</span></div>
+      <div><img src="assets/team-sofia.jpg" alt="Sofia Odeh" width="120" height="120" loading="lazy"><strong>Sofia Odeh</strong><span>Actuation, TSA bench testing, finger CAD and FEA</span></div>
+      <div><img src="assets/team-diana.jpg" alt="Diana Sooknauth" width="120" height="120" loading="lazy"><strong>Diana Sooknauth</strong><span>Bird anatomy research, rib shapes, procurement, design review</span></div>
+      <div><img src="assets/team-elise.jpg" alt="Elise Whelan" width="120" height="120" loading="lazy"><strong>Elise Whelan</strong><span>Activation and locking research, string actuation testing</span></div>
     </div>
-    <p style="margin-top:2rem">Advised by <strong>Dr. Yaning Li</strong>, Northeastern University. With thanks to Ray Hilvert for his foundational research on discretized fin-ray structures [3], Gianna Zagarella for guidance on 3D printing and fabrication, and the Northeastern MIE Capstone program for funding and resources.</p>
+    <p class="thanks">Advised by <strong>Dr. Yaning Li</strong>, Northeastern University. With thanks to Ray Hilvert for his foundational research on discretized fin-ray structures [3], Gianna Zagarella for guidance on 3D printing and fabrication, and the Northeastern MIE Capstone program for funding and resources.</p>
 
     <details class="deep">
       <summary>References <span>IEEE style</span></summary>
@@ -683,20 +697,22 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
   const base = {x:140, y:380}, FL = 290, W0 = 120, STEPS = 64;
   const ribS = [1,2,3,4].map(i => 0.95*Math.pow(i/4.5, 1.5));   // ribs grouped toward the base (g = 1.5)
 
-  el("rect",{x:20,y:396,width:330,height:58,rx:10,fill:"var(--paper)",stroke:"var(--rule)"},svg);
-  el("rect",{x:110,y:368,width:170,height:22,rx:4,fill:"var(--ink)",opacity:.85},svg);
+  const AX = 140 + 120 - 9, MOTOR_Y = 572;   // directly under the tendon entry point                 // actuator module hangs straight down from the finger base
+  el("rect",{x:AX-22,y:398,width:44,height:MOTOR_Y-398,fill:"none",stroke:"var(--rule)","stroke-width":1.2},svg);
+  el("rect",{x:110,y:380,width:180,height:12,fill:"var(--ink)",opacity:.85},svg);
   const obj = el("circle",{fill:"var(--panel)",stroke:"var(--ink)","stroke-width":2,"stroke-dasharray":"5 4"},svg);
   const objLab = el("text",{"text-anchor":"middle",class:"svg-label"},svg); objLab.textContent="object";
   const finger = el("path",{fill:"var(--fin-soft)",stroke:"var(--fin)","stroke-width":5,"stroke-linejoin":"round"},svg);
   const ribs = el("g",{stroke:"var(--fin)","stroke-width":2.2,"stroke-linecap":"round"},svg);
   const tendon = el("path",{fill:"none",stroke:"var(--tendon)","stroke-width":2.6,"stroke-linecap":"round"},svg);
-  const motor = el("rect",{x:34,y:410,width:46,height:30,rx:5,fill:"var(--ink)"},svg);
+  const motor = el("rect",{x:AX-22,y:MOTOR_Y,width:44,height:32,rx:3,fill:"var(--ink)"},svg);
   const s1 = el("path",{fill:"none",stroke:"var(--ink)","stroke-width":1.8},svg);
   const s2 = el("path",{fill:"none",stroke:"var(--tendon)","stroke-width":1.8},svg);
-  const slider = el("rect",{width:22,height:22,rx:3,y:414,fill:"var(--muted)"},svg);
-  el("text",{x:24,y:467,class:"svg-label"},svg).textContent="motor + worm gear";
-  el("text",{x:150,y:467,class:"svg-label"},svg).textContent="twisted strings";
-  const sl = el("text",{y:409,class:"svg-label"},svg); sl.textContent="slider";
+  const slider = el("rect",{width:34,height:16,rx:2,x:AX-17,fill:"var(--muted)"},svg);
+  el("text",{x:AX+34,y:MOTOR_Y+21,class:"svg-label"},svg).textContent="motor + worm gear";
+  el("text",{x:AX+34,y:510,class:"svg-label"},svg).textContent="twisted strings";
+  el("text",{x:AX+34,y:405,class:"svg-label"},svg).textContent="clamp + eyelet";
+  const sl = el("text",{x:AX+34,class:"svg-label"},svg); sl.textContent="slider";
   el("text",{x:20,y:120,class:"svg-label"},svg).textContent="fin-ray finger";
   el("text",{x:20,y:136,class:"svg-label",style:"fill:var(--tendon)"},svg).textContent="tendon";
 
@@ -733,14 +749,14 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
     // tendon: just inside the slanted edge, from base corner to tip, then down to the slider
     const tp=[]; for(let i=0;i<=STEPS-2;i++){ const s=i/STEPS, b=g.back[i], a=g.ang[i], w=Math.max(0,W0*(1-s)-9);
       tp.push([b[0]-Math.sin(a)*w, b[1]+Math.cos(a)*w]); }
-    const sx = 262 - (dx/dxMax)*46;      // slider pulled left as the string shortens
-    slider.setAttribute("x", sx); sl.setAttribute("x", sx-6);
-    tendon.setAttribute("d",`M${sx+22} 425 L${tp[0][0].toFixed(1)} 425 L${tp[0][0].toFixed(1)} ${tp[0][1].toFixed(1)} `+tp.map(p=>"L"+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" "));
-    // twisted pair between motor and slider
-    const x0=80, x1=sx, len=x1-x0, cycles=Math.max(0.5,t*0.55); let d1="", d2="";
-    for(let i=0;i<=80;i++){ const u=i/80, X=x0+u*len, ph=u*cycles*2*Math.PI, A=6;
-      d1+=(i?"L":"M")+X.toFixed(1)+" "+(425+A*Math.sin(ph)).toFixed(1);
-      d2+=(i?"L":"M")+X.toFixed(1)+" "+(425-A*Math.sin(ph)).toFixed(1); }
+    const sy = 412 + (dx/dxMax)*46;      // slider pulled down toward the motor as the string shortens
+    slider.setAttribute("y", sy); sl.setAttribute("y", sy+12);
+    tendon.setAttribute("d",`M${AX} ${sy} `+tp.map(p=>"L"+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" "));
+    // twisted pair between slider and motor
+    const y0=sy+16, y1=MOTOR_Y, len=y1-y0, cycles=Math.max(0.5,t*0.5); let d1="", d2="";
+    for(let i=0;i<=80;i++){ const u=i/80, Y=y0+u*len, ph=u*cycles*2*Math.PI, A=6;
+      d1+=(i?"L":"M")+(AX+A*Math.sin(ph)).toFixed(1)+" "+Y.toFixed(1);
+      d2+=(i?"L":"M")+(AX-A*Math.sin(ph)).toFixed(1)+" "+Y.toFixed(1); }
     s1.setAttribute("d",d1); s2.setAttribute("d",d2);
     document.getElementById("rTurns").textContent = (Math.round(t*2)/2).toString();
     document.getElementById("rShort").textContent = dx.toFixed(1)+" mm";
@@ -779,8 +795,8 @@ function barChart(svg, items, {ymin, ymax, yticks, fmt}){
   const vb=svg.viewBox.baseVal, W=vb.width, H=vb.height, m={l:46,r:12,t:14,b:34};
   const Y=v=>H-m.b-(v-ymin)/(ymax-ymin)*(H-m.t-m.b), bw=(W-m.l-m.r)/items.length;
   yticks.forEach(v=>{ el("line",{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),class:"ax",style:v===0?"stroke:var(--muted)":""},svg); el("text",{x:m.l-6,y:Y(v)+4,"text-anchor":"end"},svg).textContent=fmt(v); });
-  items.forEach(([lab,v],i)=>{ const x=m.l+i*bw+bw*0.22, w=bw*0.56, y0=Y(0), y1=Y(v);
-    el("rect",{x,y:Math.min(y0,y1),width:w,height:Math.abs(y1-y0),rx:3,fill:v<0?"var(--fin)":"var(--tendon)"},svg);
+  items.forEach(([lab,v],i)=>{ const x=m.l+i*bw+bw*0.3, w=bw*0.4, y0=Y(0), y1=Y(v);
+    el("rect",{x,y:Math.min(y0,y1),width:w,height:Math.abs(y1-y0),rx:0,fill:v<0?"var(--fin)":"var(--tendon)"},svg);
     el("text",{x:x+w/2,y:v<0?y1+14:y1-6,"text-anchor":"middle",style:"fill:var(--ink);font-weight:700"},svg).textContent=fmt(v);
     el("text",{x:x+w/2,y:H-m.b+18,"text-anchor":"middle"},svg).textContent=lab; });
 }

@@ -5,5 +5,5 @@ assets/      images referenced by index.html
 
 To host: upload this folder as-is (GitHub Pages, Netlify, or any static host).
 To update: search index.html for "UPDATE" comments. Chart numbers live in the
-DATA block near the bottom of the file. Replace the dashed "Photo to add" boxes
-with <figure><img src="assets/your-photo.jpg" alt="..."><figcaption>...</figcaption></figure>
+DATA block near the bottom of the file. A commented-out photo gallery under
+"Step three: real materials" shows where to add new photos.
