@@ -1,4 +1,4 @@
-Bird-Toe Adaptive Gripper website (Team 20)
+Adaptive Bird-Toe Fin Ray Gripper website (Team 20)
 Live site: https://sofiaodeh.github.io/birdtoe/
 
 index.html   the whole site (styles and scripts are inside it)
