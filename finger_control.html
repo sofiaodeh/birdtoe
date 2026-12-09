@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#1f2a24">
+<title>Bird-Toe Finger Control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1f2a24;
+    --bone: #f3eee3;
+    --paper: #fbf8f1;
+    --green: #3f6b4e;
+    --green-dark: #2e5139;
+    --ochre: #b8862f;
+    --ochre-dark: #976b1f;
+    --red: #9a3b2e;
+    --muted: #6b6a62;
+    --rule: #d8d1c2;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bone);
+    color: var(--ink);
+    font-family: "Public Sans", Arial, sans-serif;
+    display: flex; flex-direction: column;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  header {
+    background: var(--ink); color: var(--bone);
+    padding: 18px 20px 16px;
+  }
+  .kicker { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--ochre); }
+  h1 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 28px; margin: 4px 0 0; line-height: 1.1; }
+  main { flex: 1; display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 24px; max-width: 520px; width: 100%; margin: 0 auto; }
+
+  .status {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px;
+  }
+  .status .label { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .status .value { font-family: "Cormorant Garamond", Georgia, serif; font-size: 24px; font-weight: 600; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #b9b3a6; display: inline-block; margin-right: 8px; vertical-align: middle; }
+  .dot.on { background: var(--green); box-shadow: 0 0 0 4px rgba(63,107,78,.18); }
+
+  button { font-family: inherit; border: 0; cursor: pointer; touch-action: none; }
+  #connect {
+    background: var(--ink); color: var(--bone); border-radius: 10px;
+    font-size: 16px; font-weight: 600; padding: 12px 16px; white-space: nowrap;
+  }
+  #connect.connected { background: transparent; color: var(--ink); border: 1px solid var(--rule); }
+
+  .pad { flex: 1; display: grid; grid-template-rows: 1fr auto 1fr; gap: 14px; min-height: 360px; }
+  .hold {
+    border-radius: 16px; color: #fff; font-size: 30px; font-weight: 600;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    transition: transform .06s ease, filter .06s ease;
+  }
+  .hold small { font-size: 13px; font-weight: 400; opacity: .85; letter-spacing: .04em; }
+  #close { background: var(--green); }
+  #open  { background: var(--ochre); }
+  .hold.active { transform: scale(.98); filter: brightness(.85); }
+  #close.active { background: var(--green-dark); }
+  #open.active  { background: var(--ochre-dark); }
+  .hold:disabled { background: #c9c3b6; color: #f6f3ec; }
+  #stop {
+    background: var(--red); color: #fff; border-radius: 12px;
+    font-size: 20px; font-weight: 600; letter-spacing: .1em; padding: 16px;
+  }
+  #stop:disabled { background: #c9c3b6; }
+
+  .note { font-size: 13px; color: var(--muted); line-height: 1.45; margin: 0; }
+  .note b { color: var(--ink); }
+  .warn { background: #f6e7c8; border: 1px solid #e3c98f; color: #5b4313; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.45; display: none; }
+  .warn.show { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Team 20 · Adaptive Bird-Toe Fin Ray Gripper</div>
+  <h1>Finger control</h1>
+</header>
+
+<main>
+  <div id="warn" class="warn"></div>
+
+  <div class="status">
+    <div>
+      <div class="label"><span id="dot" class="dot"></span><span id="conn">Not connected</span></div>
+      <div class="value" id="state">—</div>
+    </div>
+    <button id="connect">Connect</button>
+  </div>
+
+  <div class="pad">
+    <button class="hold" id="close" disabled>Hold to close<small>release to lock the grip</small></button>
+    <button id="stop" disabled>STOP</button>
+    <button class="hold" id="open" disabled>Hold to open<small>release to stop</small></button>
+  </div>
+
+  <p class="note">Hold a button to run the motor. Let go and it stops, and the worm gear holds the grip with no power. If the phone disconnects, the finger stops on its own within half a second. <b>Laptop:</b> hold F to close, R to open, space to stop.</p>
+</main>
+
+<script>
+(() => {
+  // HM-10 standard UUIDs (DSD TECH HM-10 uses these)
+  const SERVICE = 0xffe0;
+  const CHAR    = 0xffe1;
+  const HEARTBEAT_MS = 100;   // Arduino stops if it hears nothing for 500 ms
+
+  const $ = id => document.getElementById(id);
+  const btnConnect = $('connect'), btnClose = $('close'), btnOpen = $('open'), btnStop = $('stop');
+  const stateEl = $('state'), connEl = $('conn'), dot = $('dot'), warn = $('warn');
+
+  let device = null, ch = null;
+  let holding = null;          // 'f' | 'r' | null
+  let timer = null;
+  let queue = Promise.resolve();
+  let pending = 0;
+  let rxBuf = '';
+
+  const enc = new TextEncoder(), dec = new TextDecoder();
+
+  function showWarn(html) { warn.innerHTML = html; warn.classList.add('show'); }
+
+  if (!navigator.bluetooth) {
+    const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    showWarn(iOS
+      ? '<b>Safari can\'t use Bluetooth.</b> On iPhone, open this page in the free <b>Bluefy</b> browser from the App Store.'
+      : '<b>This browser can\'t use Bluetooth.</b> Open this page in <b>Chrome</b> (Android, Windows or Mac) or Edge.');
+    btnConnect.disabled = true;
+  } else if (!window.isSecureContext) {
+    showWarn('<b>Bluetooth needs a secure page.</b> Open this from your GitHub Pages address (https://…), not as a local file.');
+  }
+
+  // ---------- sending ----------
+  function send(c, force) {
+    if (!ch) return;
+    if (!force && pending > 1) return;           // don't pile up heartbeats on a slow link
+    pending++;
+    const data = enc.encode(c);
+    queue = queue
+      .then(() => ch.properties.writeWithoutResponse ? ch.writeValueWithoutResponse(data) : ch.writeValue(data))
+      .catch(err => console.warn('write failed', err))
+      .finally(() => { pending--; });
+  }
+
+  function startHold(cmd, btn) {
+    if (!ch) return;
+    if (holding === cmd) return;
+    stopHold(false);
+    holding = cmd;
+    btn.classList.add('active');
+    send(cmd, true);
+    timer = setInterval(() => send(cmd), HEARTBEAT_MS);
+    if (navigator.vibrate) navigator.vibrate(15);
+  }
+
+  function stopHold(sendStop = true) {
+    if (timer) { clearInterval(timer); timer = null; }
+    const was = holding;
+    holding = null;
+    btnClose.classList.remove('active');
+    btnOpen.classList.remove('active');
+    if (sendStop && was) { send('s', true); send('s', true); }   // twice, in case one is dropped
+  }
+
+  // ---------- hold-to-run buttons ----------
+  function bindHold(btn, cmd) {
+    btn.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+      startHold(cmd, btn);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev =>
+      btn.addEventListener(ev, () => { if (holding === cmd) stopHold(); }));
+    btn.addEventListener('contextmenu', e => e.preventDefault());
+  }
+  bindHold(btnClose, 'f');
+  bindHold(btnOpen, 'r');
+
+  btnStop.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    stopHold(false);
+    send('s', true); send('s', true);
+  });
+
+  // stop if the page loses focus (phone locked, app switched)
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopHold(); });
+  window.addEventListener('blur', () => stopHold());
+
+  // laptop keys
+  window.addEventListener('keydown', e => {
+    if (e.repeat) return;
+    const k = e.key.toLowerCase();
+    if (k === 'f') startHold('f', btnClose);
+    else if (k === 'r') startHold('r', btnOpen);
+    else if (k === ' ') { e.preventDefault(); stopHold(false); send('s', true); }
+  });
+  window.addEventListener('keyup', e => {
+    const k = e.key.toLowerCase();
+    if ((k === 'f' && holding === 'f') || (k === 'r' && holding === 'r')) stopHold();
+  });
+
+  // ---------- receiving status from the Arduino ----------
+  const LABELS = {
+    'ready': 'Ready', 'closing': 'Closing…', 'opening': 'Opening…', 'holding': 'Holding',
+    'signal lost': 'Stopped (signal lost)', 'timeout stop': 'Stopped (90 s limit)'
+  };
+  function onNotify(e) {
+    rxBuf += dec.decode(e.target.value);
+    let i;
+    while ((i = rxBuf.indexOf('\n')) >= 0) {
+      const line = rxBuf.slice(0, i).replace('\r', '').trim();
+      rxBuf = rxBuf.slice(i + 1);
+      if (line) stateEl.textContent = LABELS[line] || line;
+    }
+    if (rxBuf.length > 200) rxBuf = '';
+  }
+
+  // ---------- connection ----------
+  function setConnected(on) {
+    dot.classList.toggle('on', on);
+    connEl.textContent = on ? (device && device.name ? device.name : 'Connected') : 'Not connected';
+    btnConnect.textContent = on ? 'Disconnect' : 'Connect';
+    btnConnect.classList.toggle('connected', on);
+    [btnClose, btnOpen, btnStop].forEach(b => b.disabled = !on);
+    if (!on) { stopHold(false); ch = null; stateEl.textContent = '—'; }
+  }
+
+  async function connect() {
+    try {
+      connEl.textContent = 'Choose the module…';
+      device = await navigator.bluetooth.requestDevice({
+        filters: [
+          { services: [SERVICE] },
+          { namePrefix: 'DSD' },
+          { namePrefix: 'HM' },
+          { namePrefix: 'BT05' }
+        ],
+        optionalServices: [SERVICE]
+      });
+      device.addEventListener('gattserverdisconnected', () => setConnected(false));
+      connEl.textContent = 'Connecting…';
+      const server = await device.gatt.connect();
+      const service = await server.getPrimaryService(SERVICE);
+      ch = await service.getCharacteristic(CHAR);
+      try {
+        await ch.startNotifications();
+        ch.addEventListener('characteristicvaluechanged', onNotify);
+      } catch (_) { /* status display is optional */ }
+      setConnected(true);
+      send('?', true);
+    } catch (err) {
+      console.warn(err);
+      setConnected(false);
+      if (err && err.name !== 'NotFoundError') connEl.textContent = 'Couldn\'t connect, try again';
+    }
+  }
+
+  btnConnect.addEventListener('click', () => {
+    if (device && device.gatt && device.gatt.connected) {
+      stopHold(false); send('s', true);
+      setTimeout(() => device.gatt.disconnect(), 150);
+    } else {
+      connect();
+    }
+  });
+})();
+</script>
+</body>
+</html>
