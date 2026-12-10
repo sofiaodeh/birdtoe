@@ -248,7 +248,9 @@
       });
       device.addEventListener('gattserverdisconnected', () => setConnected(false));
       connEl.textContent = 'Connecting…';
-      const server = await device.gatt.connect();
+      let server;
+      try { server = await device.gatt.connect(); }
+      catch (e) { await new Promise(r => setTimeout(r, 600)); server = await device.gatt.connect(); }  // first try often fails on iPhone
       const service = await server.getPrimaryService(SERVICE);
       ch = await service.getCharacteristic(CHAR);
       try {
@@ -260,7 +262,10 @@
     } catch (err) {
       console.warn(err);
       setConnected(false);
-      if (err && err.name !== 'NotFoundError') connEl.textContent = 'Couldn\'t connect, try again';
+      if (err && err.name !== 'NotFoundError') {
+        connEl.textContent = 'Couldn\'t connect, try again';
+        showWarn('<b>Connection error:</b> ' + String((err && (err.name + ': ' + err.message)) || err).replace(/[<>&]/g, ''));
+      }
     }
   }
 
