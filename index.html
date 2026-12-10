@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Adaptive Bird-Toe Fin Ray Gripper | Team 20</title>
+<meta name="claude:search" content="A project website for a capstone robotic finger: a soft fin-ray finger closed by twisted strings and held by a self-locking worm gear. Visitors read about the design, the inspiration from bird toes and fish fins, the test results and the team, can try the fin in four browser simulations, and can open a phone control page for the prototype. Dark exhibit-style header over bone-paper sections, like a natural history museum display.">
 <meta name="description" content="A bird-toe-inspired robotic finger: a soft fin-ray structure closed by a twisted string actuator and held by a self-locking worm gear. Northeastern University mechanical engineering capstone, Team 20.">
 <meta name="theme-color" content="#111612">
 <link rel="canonical" href="https://sofiaodeh.github.io/birdtoe/">
@@ -246,7 +247,7 @@ body.booth .booth-qr{display:flex;gap:1.1rem;align-items:center;margin-top:2.2re
     <a class="mark" href="#top">Adaptive Bird-Toe Fin Ray Gripper</a>
     <nav aria-label="Sections">
       <a href="#problem">Problem</a><a href="#results">Results</a><a href="#nature">Nature</a><a href="#how">How it works</a>
-      <a href="#journey">Journey</a><a href="#finger">Finger</a><a href="#actuator">Actuator</a>
+      <a href="#journey">Journey</a><a href="#finger">Finger</a><a href="#actuator">Actuator</a><a href="#simulations">Simulations</a>
       <a href="#decisions">Decisions</a><a href="#status">Status</a><a href="#team">Team</a>
       <a class="nav-control" href="finger_control.html">Control the finger</a>
     </nav>
@@ -336,6 +337,55 @@ body.booth .booth-qr{display:flex;gap:1.1rem;align-items:center;margin-top:2.2re
     <h2>Prototype results</h2>
     <p class="lede" id="resultsNote">Final prototype testing takes place in December 2026. Results will be added here as each test is completed.</p>
     <div class="results" id="resultsTable" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ======================= SIMULATIONS ======================= -->
+<style>
+.simgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2rem;margin-top:3rem}
+.simgrid .panel h4{font-family:var(--display);font-size:1.45rem;font-weight:600;margin-bottom:.3rem}
+.simgrid .panel p{margin:.4rem 0 .8rem}
+.simgrid a.go{display:inline-flex;align-items:center;min-height:44px;font-size:.92rem;font-weight:600;color:var(--fin);text-decoration:none}
+.simgrid a.go:hover{text-decoration:underline}
+.simstage{margin-top:3.4rem}
+.simtabs{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+.simtabs button{min-height:44px;padding:.5rem 1rem;background:transparent;border:1px solid var(--rule);color:var(--muted);font:inherit;font-size:.92rem;cursor:pointer}
+.simtabs button[aria-pressed="true"]{border-color:var(--fin);color:var(--fin);font-weight:600}
+.simframe{position:relative;aspect-ratio:16/9;background:#0f1115;display:flex;align-items:center;justify-content:center}
+.simframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.simframe .load{min-height:44px;padding:.7rem 1.4rem;border:1px solid #D8A548;background:transparent;color:#D8A548;font:inherit;font-weight:600;cursor:pointer}
+.simframe .load:hover{background:#D8A548;color:#111612}
+@media (max-width:900px){.simgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.simgrid{grid-template-columns:minmax(0,1fr)}.simstage{display:none}}
+</style>
+<section class="block" id="simulations">
+  <div class="wrap">
+    <h2>Simulations</h2>
+    <p class="lede">The Soft Fin Lab takes the team’s fin STL files and runs them in four virtual setups. It is a quick way to see how the fin-ray geometry behaves when it curls, and where the same finger could be used beyond a single gripper.</p>
+    <div class="simgrid">
+      <div class="panel accent">
+        <h4>Two-fin gripper</h4>
+        <p>Set the spacing, angle and height of two fins over a sphere, cylinder or box. Each finger curls until its inner face touches the object, then holds; the readout gives the tip gap and the largest object that fits.</p>
+        <a class="go" href="simulations.html#gripper">Open the gripper &rarr;</a>
+      </div>
+      <div class="panel">
+        <h4>Grasp bench</h4>
+        <p>Four fins in a flat star with touching roots curl up around a ball. A second star underneath can curl down around another, for a double-sided grip.</p>
+        <a class="go" href="simulations.html#grasp">Open the grasp bench &rarr;</a>
+      </div>
+      <div class="panel">
+        <h4>Wheel and walkers</h4>
+        <p>Fins become the spokes of a rolling hub: a single wheel, a back-to-back spider, or a walker with a wheel on each side that steers by changing speed.</p>
+        <a class="go" href="simulations.html#wheel">Open the wheel &rarr;</a>
+      </div>
+      <div class="panel">
+        <h4>Underwater</h4>
+        <p>Pairs of fins flap or paddle as pectoral fins on a small hull. Thrust and turning come from a plate-drag estimate on each slice of the fin.</p>
+        <a class="go" href="simulations.html#swim">Open the swimmer &rarr;</a>
+      </div>
+    </div>
+    <p class="small" style="margin-top:2rem">These are kinematic sketches, not validated models. Fin bending is prescribed rather than solved, contact forces are not computed, and the underwater speeds are indicative only. The bench-test results above remain the measured data.</p>
+    <p><a class="control-btn" href="simulations.html">Open the Soft Fin Lab &rarr;</a></p>
   </div>
 </section>
 
