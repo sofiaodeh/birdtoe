@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bird-Toe Fingers</title>
+<style>
+:root{--bg:#F1F3F2;--panel:#fff;--ink:#1E2430;--muted:#5B6372;--line:#CBD1D6;--close:#3E8E7E;--open:#6A4FD6;--stop:#B3261E;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181D;--panel:#1E232B;--ink:#E6E9EE;--muted:#9AA3B2;--line:#343B46;--close:#5DB5A3;--open:#8F7AF0;--stop:#FF6B5E;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15181D;--panel:#1E232B;--ink:#E6E9EE;--muted:#9AA3B2;--line:#343B46;--close:#5DB5A3;--open:#8F7AF0;--stop:#FF6B5E;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));-webkit-user-select:none;user-select:none}
+.wrap{max-width:480px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px}
+#st{color:var(--muted);margin:0 0 14px;min-height:1.4em}
+button{font:inherit;border:0;border-radius:12px;padding:18px 10px;font-weight:700;color:#fff;cursor:pointer;touch-action:none;width:100%}
+button:active,button.on{filter:brightness(.8)}
+#conn{background:var(--ink);color:var(--bg);margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 8px;color:var(--muted);font-weight:600}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.c{background:var(--close)}.o{background:var(--open)}
+#stop{background:var(--stop);font-size:20px;padding:22px}
+#log{font:13px ui-monospace,monospace;color:var(--muted);margin-top:12px;white-space:pre-wrap;max-height:120px;overflow:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Bird-Toe Fingers</h1>
+<p id="st">Not connected</p>
+<button id="conn">Connect</button>
+
+<div class="card"><h2>Finger 1</h2><div class="row">
+<button class="c" data-cmd="f">Hold to close</button><button class="o" data-cmd="r">Hold to open</button></div></div>
+
+<div class="card"><h2>Finger 2</h2><div class="row">
+<button class="c" data-cmd="g">Hold to close</button><button class="o" data-cmd="t">Hold to open</button></div></div>
+
+<div class="card"><h2>Both fingers</h2><div class="row">
+<button class="c" data-cmd="c">Hold to close</button><button class="o" data-cmd="o">Hold to open</button></div></div>
+
+<button id="stop">STOP</button>
+<div id="log"></div>
+</div>
+<script>
+let ch=null, timer=null;
+const st=document.getElementById('st'), log=document.getElementById('log');
+const enc=new TextEncoder(), dec=new TextDecoder();
+let buf='';
+function note(t){log.textContent=(t+'\n'+log.textContent).slice(0,600);}
+async function send(c){ if(!ch) return; try{ await ch.writeValueWithoutResponse(enc.encode(c)); }catch(e){} }
+
+document.getElementById('conn').onclick=async()=>{
+  if(!navigator.bluetooth){ st.textContent='This browser has no Bluetooth. Use Chrome (Android/laptop) or Bluefy (iPhone).'; return; }
+  try{
+    st.textContent='Choosing device…';
+    const dev=await navigator.bluetooth.requestDevice({filters:[{services:[0xFFE0]}],optionalServices:[0xFFE0]});
+    dev.addEventListener('gattserverdisconnected',()=>{ ch=null; st.textContent='Disconnected (fingers stop and hold)'; });
+    const srv=await (await dev.gatt.connect()).getPrimaryService(0xFFE0);
+    ch=await srv.getCharacteristic(0xFFE1);
+    await ch.startNotifications();
+    ch.addEventListener('characteristicvaluechanged',e=>{
+      buf+=dec.decode(e.target.value);
+      let i; while((i=buf.indexOf('\n'))>=0){ const line=buf.slice(0,i).trim(); buf=buf.slice(i+1); if(line){ st.textContent=line; note(line);} }
+    });
+    st.textContent='Connected to '+(dev.name||'HM-10');
+    send('?');
+  }catch(e){ st.textContent='Not connected: '+e.message; }
+};
+
+function start(btn){ stop(); btn.classList.add('on'); const c=btn.dataset.cmd; send(c); timer=setInterval(()=>send(c),100); }
+function stop(){ if(timer){clearInterval(timer);timer=null;} document.querySelectorAll('button.on').forEach(b=>b.classList.remove('on')); }
+
+document.querySelectorAll('[data-cmd]').forEach(b=>{
+  b.addEventListener('pointerdown',e=>{ e.preventDefault(); b.setPointerCapture(e.pointerId); start(b); });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,stop));
+});
+document.getElementById('stop').onclick=()=>{ stop(); send('s'); };
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ stop(); send('s'); } });
+</script>
+</body>
+</html>
