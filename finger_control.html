@@ -14,7 +14,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans
 h1{font-size:22px;margin:0 0 4px}
 #st{color:var(--muted);margin:0 0 14px;min-height:1.4em}
 button{font:inherit;border:0;border-radius:12px;padding:18px 10px;font-weight:700;color:#fff;cursor:pointer;touch-action:none;width:100%}
-button:active,button.on{filter:brightness(.8)}
+button.on{filter:brightness(.75);outline:3px solid var(--ink);outline-offset:2px}
 #conn{background:var(--ink);color:var(--bg);margin-bottom:16px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
 .card h2{font-size:15px;margin:0 0 8px;color:var(--muted);font-weight:600}
@@ -28,16 +28,17 @@ button:active,button.on{filter:brightness(.8)}
 <div class="wrap">
 <h1>Bird-Toe Fingers</h1>
 <p id="st">Not connected</p>
+<p style="color:var(--muted);margin:-8px 0 14px;font-size:14px">Tap a button to start, tap it again (or STOP) to stop.</p>
 <button id="conn">Connect</button>
 
 <div class="card"><h2>Finger 1</h2><div class="row">
-<button class="c" data-cmd="f">Hold to close</button><button class="o" data-cmd="r">Hold to open</button></div></div>
+<button class="c" data-cmd="f">Close</button><button class="o" data-cmd="r">Open</button></div></div>
 
 <div class="card"><h2>Finger 2</h2><div class="row">
-<button class="c" data-cmd="g">Hold to close</button><button class="o" data-cmd="t">Hold to open</button></div></div>
+<button class="c" data-cmd="g">Close</button><button class="o" data-cmd="t">Open</button></div></div>
 
 <div class="card"><h2>Both fingers</h2><div class="row">
-<button class="c" data-cmd="c">Hold to close</button><button class="o" data-cmd="o">Hold to open</button></div></div>
+<button class="c" data-cmd="c">Close</button><button class="o" data-cmd="o">Open</button></div></div>
 
 <button id="stop">STOP</button>
 <div id="log"></div>
@@ -58,7 +59,7 @@ document.getElementById('conn').onclick=async()=>{
       filters:[{services:[0xFFE0]},{namePrefix:'DSD'},{namePrefix:'HMSoft'},{namePrefix:'HM'},{namePrefix:'BT'}],
       optionalServices:[0xFFE0]
     });
-    dev.addEventListener('gattserverdisconnected',()=>{ ch=null; st.textContent='Disconnected (fingers stop and hold)'; });
+    dev.addEventListener('gattserverdisconnected',()=>{ stop(); ch=null; st.textContent='Disconnected (fingers stop and hold)'; });
     const srv=await (await dev.gatt.connect()).getPrimaryService(0xFFE0);
     ch=await srv.getCharacteristic(0xFFE1);
     await ch.startNotifications();
@@ -71,12 +72,12 @@ document.getElementById('conn').onclick=async()=>{
   }catch(e){ st.textContent='Not connected: '+e.message; }
 };
 
-function start(btn){ stop(); btn.classList.add('on'); const c=btn.dataset.cmd; send(c); timer=setInterval(()=>send(c),100); }
-function stop(){ if(timer){clearInterval(timer);timer=null;} document.querySelectorAll('button.on').forEach(b=>b.classList.remove('on')); }
+let active=null;
+function start(btn){ stop(); active=btn; btn.classList.add('on'); const c=btn.dataset.cmd; send(c); timer=setInterval(()=>send(c),100); }
+function stop(){ if(timer){clearInterval(timer);timer=null;} active=null; document.querySelectorAll('button.on').forEach(b=>b.classList.remove('on')); }
 
 document.querySelectorAll('[data-cmd]').forEach(b=>{
-  b.addEventListener('pointerdown',e=>{ e.preventDefault(); b.setPointerCapture(e.pointerId); start(b); });
-  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,stop));
+  b.addEventListener('click',()=>{ if(active===b){ stop(); send('s'); } else { start(b); } });
 });
 document.getElementById('stop').onclick=()=>{ stop(); send('s'); };
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ stop(); send('s'); } });
