@@ -49,7 +49,9 @@ const st=document.getElementById('st'), log=document.getElementById('log');
 const enc=new TextEncoder(), dec=new TextDecoder();
 let buf='';
 function note(t){log.textContent=(t+'\n'+log.textContent).slice(0,600);}
-async function send(c){ if(!ch) return; try{ await ch.writeValueWithoutResponse(enc.encode(c)); }catch(e){} }
+let q=Promise.resolve();
+function send(c){ if(!ch) return q; q=q.then(()=>ch&&ch.writeValueWithoutResponse(enc.encode(c))).catch(()=>{}); return q; }
+function sendStop(){ stop(); send('s'); setTimeout(()=>send('s'),150); setTimeout(()=>send('s'),300); setTimeout(()=>send('s'),600); }
 
 document.getElementById('conn').onclick=async()=>{
   if(!navigator.bluetooth){ st.textContent='This browser has no Bluetooth. Use Chrome (Android/laptop) or Bluefy (iPhone).'; return; }
@@ -73,14 +75,14 @@ document.getElementById('conn').onclick=async()=>{
 };
 
 let active=null;
-function start(btn){ stop(); active=btn; btn.classList.add('on'); const c=btn.dataset.cmd; send(c); timer=setInterval(()=>send(c),100); }
+function start(btn){ stop(); active=btn; btn.classList.add('on'); const c=btn.dataset.cmd; send(c); timer=setInterval(()=>send(c),150); }
 function stop(){ if(timer){clearInterval(timer);timer=null;} active=null; document.querySelectorAll('button.on').forEach(b=>b.classList.remove('on')); }
 
 document.querySelectorAll('[data-cmd]').forEach(b=>{
-  b.addEventListener('click',()=>{ if(active===b){ stop(); send('s'); } else { start(b); } });
+  b.addEventListener('click',()=>{ if(active===b){ sendStop(); } else { start(b); } });
 });
-document.getElementById('stop').onclick=()=>{ stop(); send('s'); };
-document.addEventListener('visibilitychange',()=>{ if(document.hidden){ stop(); send('s'); } });
+document.getElementById('stop').onclick=sendStop;
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ sendStop(); } });
 </script>
 </body>
 </html>
